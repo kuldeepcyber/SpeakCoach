@@ -22,32 +22,32 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 16px;
       line-height: 1.5;
     }
     .container { max-width: 860px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.92rem; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
     .prompt-box {
       background: #0b1220;
       border-left: 4px solid var(--accent);
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     .video-wrap {
       position: relative;
       border-radius: 12px;
       overflow: hidden;
       background: #000;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 4 / 3;
       margin-bottom: 12px;
     }
     video {
@@ -59,38 +59,34 @@
     #liveVideo { transform: scaleX(-1); }
     .live-badge {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(15, 23, 42, 0.8);
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--good); }
     .dot.rec { background: var(--bad); animation: pulse 1s infinite; }
     @keyframes pulse { 50% { opacity: 0.3; } }
     .meters {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .meter {
       background: #0b1220;
-      padding: 10px;
+      padding: 8px;
       border-radius: 10px;
       text-align: center;
     }
-    .meter-label { font-size: 0.78rem; color: var(--muted); }
-    .meter-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .meter-label { font-size: 0.75rem; color: var(--muted); }
+    .meter-val { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
     .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     button {
       border: none;
@@ -99,23 +95,17 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #0f172a; }
     .btn-danger { background: var(--bad); color: #fff; }
     .btn-ghost { background: #334155; color: var(--text); }
-    .status { font-size: 0.88rem; color: var(--muted); margin-left: auto; }
-    .transcript {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .status { font-size: 0.85rem; color: var(--muted); width: 100%; margin-top: 4px; }
+    .transcript { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .word-chip {
       padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       border: 1px solid var(--border);
       background: #0b1220;
@@ -137,17 +127,17 @@
       align-items: center;
       gap: 10px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
-    .coach-word { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-    .coach-row { margin: 6px 0; font-size: 0.92rem; }
-    .coach-row strong { color: #e2e8f0; }
+    .coach-word { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .coach-row { margin: 6px 0; font-size: 0.9rem; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>FaceSpeak Coach (₹0 Prototype)</h1>
-    <p class="subtitle">100% in-browser facial expression + English speaking coach. Nothing is uploaded.</p>
+    <h1>FaceSpeak Coach (₹0 Mobile MVP)</h1>
+    <p class="subtitle">100% in-browser facial expression + English speaking coach.</p>
 
     <div class="card">
       <div class="prompt-box">
@@ -163,7 +153,7 @@
         <video id="playbackVideo" controls playsinline class="hidden"></video>
         <div class="live-badge" id="liveBadge">
           <span class="dot" id="recDot"></span>
-          <span id="badgeText">Loading AI model...</span>
+          <span id="badgeText">Starting camera...</span>
         </div>
       </div>
 
@@ -186,14 +176,14 @@
         <button id="btnStart" class="btn-primary" disabled>Start Recording</button>
         <button id="btnStop" class="btn-danger" disabled>Stop &amp; Analyze</button>
         <button id="btnReset" class="btn-ghost hidden">Record Again</button>
-        <span class="status" id="statusText">Initializing MediaPipe...</span>
+        <div class="status" id="statusText">Step 1/3: Requesting camera permission...</div>
       </div>
     </div>
 
     <div class="card hidden" id="resultsCard">
       <strong>Word-by-Word Feedback</strong>
       <p class="subtitle" style="margin:4px 0 8px;">
-        Click any word to jump the video to that moment and see your expression + pronunciation tip.
+        Tap any word to jump the video and see your facial expression + delivery tip.
       </p>
       <div class="transcript" id="transcriptBox"></div>
       <div class="coach-panel hidden" id="coachPanel">
@@ -204,7 +194,7 @@
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn-ghost" id="btnSpeakNormal" style="padding:6px 10px; font-size:0.85rem;">Listen</button>
-            <button class="btn-ghost" id="btnSpeakSlow" style="padding:6px 10px; font-size:0.85rem;">Slow (0.7x)</button>
+            <button class="btn-ghost" id="btnSpeakSlow" style="padding:6px 10px; font-size:0.85rem;">Slow</button>
           </div>
         </div>
         <div class="coach-row"><strong>What your face did:</strong> <span id="cActual"></span></div>
@@ -215,12 +205,6 @@
   </div>
 
   <script type="module">
-    import {
-      FilesetResolver,
-      FaceLandmarker
-    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
-
-    // Word-level expression rules (expand this dictionary anytime!)
     const WORD_RULES = {
       excited:       { mood: "enthusiastic", target: "Bright smile + slightly raised eyebrows", tip: "Stress the middle syllable: ex-CI-ted, with upward vocal energy." },
       amazing:       { mood: "enthusiastic", target: "Warm smile + open, expressive eyes", tip: "Stretch the 'MA' sound slightly: a-MA-zing." },
@@ -238,7 +222,6 @@
       difficult:     { mood: "empathetic",   target: "Focused eyebrows + steady gaze", tip: "Stress the first syllable: DIF-fi-cult." }
     };
 
-    // DOM elements
     const liveVideo = document.getElementById("liveVideo");
     const playbackVideo = document.getElementById("playbackVideo");
     const liveBadge = document.getElementById("liveBadge");
@@ -255,7 +238,6 @@
     const transcriptBox = document.getElementById("transcriptBox");
     const coachPanel = document.getElementById("coachPanel");
 
-    // State
     let faceLandmarker = null;
     let mediaStream = null;
     let mediaRecorder = null;
@@ -265,94 +247,111 @@
     let recordStartTime = 0;
     let lastVideoTime = -1;
     let lastSampleTime = 0;
-    let faceTimeline = [];   // [{ t, smile, brow, eyeContact }]
-    let wordTimeline = [];   // [{ word, clean, t }]
+    let faceTimeline = [];
+    let wordTimeline = [];
     let selectedWord = "";
 
-    // 1. Initialize MediaPipe Face Landmarker + Camera
     async function init() {
+      // Step 1: Start camera immediately so user sees live video right away
       try {
-        const vision = await FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm"
+        statusText.textContent = "Step 1/3: Starting camera & microphone...";
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: "user" },
+          audio: true
+        });
+        liveVideo.srcObject = mediaStream;
+        await liveVideo.play();
+        badgeText.textContent = "Camera on — loading AI...";
+      } catch (err) {
+        badgeText.textContent = "Camera blocked";
+        statusText.textContent = "Camera/Mic error: " + err.message + ". Allow permissions in Chrome settings.";
+        return;
+      }
+
+      // Step 2: Load pinned MediaPipe Tasks Vision bundle (mobile-safe)
+      try {
+        statusText.textContent = "Step 2/3: Downloading MediaPipe runtime...";
+        const mp = await import(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
         );
-        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+        const vision = await mp.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        statusText.textContent = "Step 3/3: Loading face expression model (~9 MB)...";
+        faceLandmarker = await mp.FaceLandmarker.createFromOptions(vision, {
           baseOptions: {
             modelAssetPath:
               "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-            delegate: "GPU"
+            delegate: "CPU"
           },
           outputFaceBlendshapes: true,
           runningMode: "VIDEO",
           numFaces: 1
         });
 
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: 640, height: 360, facingMode: "user" },
-          audio: true
-        });
-        liveVideo.srcObject = mediaStream;
-        await liveVideo.play();
-
-        badgeText.textContent = "Camera Ready";
-        statusText.textContent = "Ready. Use Chrome/Edge for best speech tracking.";
+        recDot.classList.add("ok");
+        badgeText.textContent = "AI Ready";
+        statusText.textContent = "Ready! Tap Start Recording and speak in English.";
         btnStart.disabled = false;
         requestAnimationFrame(trackFaceLoop);
       } catch (err) {
-        statusText.textContent = "Error: " + err.message;
-        badgeText.textContent = "Setup failed";
+        badgeText.textContent = "AI load failed";
+        statusText.textContent = "AI Error: " + err.message;
       }
     }
 
-    // 2. Real-time MediaPipe Face Loop
     function trackFaceLoop() {
       if (faceLandmarker && liveVideo.readyState >= 2 && !liveVideo.classList.contains("hidden")) {
         if (liveVideo.currentTime !== lastVideoTime) {
           lastVideoTime = liveVideo.currentTime;
           const now = performance.now();
-          const result = faceLandmarker.detectForVideo(liveVideo, now);
+          try {
+            const result = faceLandmarker.detectForVideo(liveVideo, now);
+            if (result.faceBlendshapes && result.faceBlendshapes.length > 0) {
+              const scores = {};
+              for (const c of result.faceBlendshapes[0].categories) {
+                scores[c.categoryName] = c.score;
+              }
+              const smile = ((scores.mouthSmileLeft || 0) + (scores.mouthSmileRight || 0)) / 2;
+              const brow = Math.max(
+                scores.browInnerUp || 0,
+                ((scores.browOuterUpLeft || 0) + (scores.browOuterUpRight || 0)) / 2
+              );
+              const lookAway = Math.max(
+                scores.eyeLookDownLeft || 0,
+                scores.eyeLookDownRight || 0,
+                scores.eyeLookOutLeft || 0,
+                scores.eyeLookOutRight || 0
+              );
+              const eyeContact = lookAway < 0.42;
 
-          if (result.faceBlendshapes && result.faceBlendshapes.length > 0) {
-            const scores = {};
-            for (const c of result.faceBlendshapes[0].categories) {
-              scores[c.categoryName] = c.score;
+              mSmile.textContent = Math.round(smile * 100) + "%";
+              mBrow.textContent = Math.round(brow * 100) + "%";
+              mEye.textContent = eyeContact ? "Good" : "Look at lens";
+
+              if (isRecording && now - lastSampleTime >= 220) {
+                lastSampleTime = now;
+                faceTimeline.push({
+                  t: (now - recordStartTime) / 1000,
+                  smile,
+                  brow,
+                  eyeContact
+                });
+              }
             }
-            const smile = ((scores.mouthSmileLeft || 0) + (scores.mouthSmileRight || 0)) / 2;
-            const brow = Math.max(
-              scores.browInnerUp || 0,
-              ((scores.browOuterUpLeft || 0) + (scores.browOuterUpRight || 0)) / 2
-            );
-            const lookAway = Math.max(
-              scores.eyeLookDownLeft || 0,
-              scores.eyeLookDownRight || 0,
-              scores.eyeLookOutLeft || 0,
-              scores.eyeLookOutRight || 0
-            );
-            const eyeContact = lookAway < 0.42;
-
-            mSmile.textContent = Math.round(smile * 100) + "%";
-            mBrow.textContent = Math.round(brow * 100) + "%";
-            mEye.textContent = eyeContact ? "Good" : "Look at lens";
-
-            if (isRecording && now - lastSampleTime >= 200) {
-              lastSampleTime = now;
-              faceTimeline.push({
-                t: (now - recordStartTime) / 1000,
-                smile,
-                brow,
-                eyeContact
-              });
-            }
+          } catch (_) {
+            // Skip occasional dropped mobile frame
           }
         }
       }
       requestAnimationFrame(trackFaceLoop);
     }
 
-    // 3. Start Recording + Web Speech Recognition
     btnStart.addEventListener("click", () => {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        alert("Web Speech API is not supported in this browser. Please open this page in Chrome or Edge.");
+        alert("Speech recognition requires Google Chrome or Microsoft Edge.");
         return;
       }
 
@@ -362,11 +361,14 @@
       resultsCard.classList.add("hidden");
       coachPanel.classList.add("hidden");
 
-      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
-        ? "video/webm;codecs=vp8,opus"
-        : "video/webm";
+      const options = {};
+      if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) {
+        options.mimeType = "video/webm;codecs=vp8,opus";
+      } else if (MediaRecorder.isTypeSupported("video/webm")) {
+        options.mimeType = "video/webm";
+      }
 
-      mediaRecorder = new MediaRecorder(mediaStream, { mimeType });
+      mediaRecorder = new MediaRecorder(mediaStream, options);
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) recordedChunks.push(e.data);
       };
@@ -389,11 +391,7 @@
             words.forEach((w, idx) => {
               const clean = w.toLowerCase().replace(/[^a-z']/g, "");
               if (clean) {
-                wordTimeline.push({
-                  word: w,
-                  clean,
-                  t: Math.max(0, chunkStart + idx * step)
-                });
+                wordTimeline.push({ word: w, clean, t: Math.max(0, chunkStart + idx * step) });
               }
             });
             lastChunkEndTime = chunkEndTime;
@@ -405,30 +403,29 @@
       lastSampleTime = 0;
       isRecording = true;
       mediaRecorder.start();
-      recognition.start();
+      try { recognition.start(); } catch (_) {}
 
       btnStart.disabled = true;
       btnStop.disabled = false;
+      recDot.classList.remove("ok");
       recDot.classList.add("rec");
       badgeText.textContent = "Recording...";
-      statusText.textContent = "Speak clearly into the camera, then click Stop.";
+      statusText.textContent = "Speak clearly into the camera, then tap Stop.";
     });
 
-    // 4. Stop Recording
     btnStop.addEventListener("click", () => {
       isRecording = false;
       btnStop.disabled = true;
       recDot.classList.remove("rec");
       badgeText.textContent = "Analyzing...";
-      if (recognition) recognition.stop();
+      try { if (recognition) recognition.stop(); } catch (_) {}
       setTimeout(() => {
         if (mediaRecorder && mediaRecorder.state !== "inactive") {
           mediaRecorder.stop();
         }
-      }, 450);
+      }, 500);
     });
 
-    // 5. Match Face Snapshot to Each Word & Render UI
     function getNearestFace(t) {
       if (!faceTimeline.length) return { smile: 0, brow: 0, eyeContact: true };
       return faceTimeline.reduce((best, cur) =>
@@ -463,7 +460,7 @@
     }
 
     function showAnalysis() {
-      const blob = new Blob(recordedChunks, { type: "video/webm" });
+      const blob = new Blob(recordedChunks, { type: recordedChunks[0]?.type || "video/webm" });
       playbackVideo.src = URL.createObjectURL(blob);
       liveVideo.classList.add("hidden");
       liveBadge.classList.add("hidden");
@@ -473,7 +470,7 @@
 
       transcriptBox.innerHTML = "";
       if (!wordTimeline.length) {
-        transcriptBox.innerHTML = `<span style="color:var(--muted);">No speech detected. Check your mic permission and speak in English.</span>`;
+        transcriptBox.innerHTML = `<span style="color:var(--muted);">No speech detected. Speak clearly in English and make sure Chrome mic permission is allowed.</span>`;
         statusText.textContent = "Analysis complete (no words detected).";
         return;
       }
@@ -510,4 +507,29 @@
 
     function speakWord(rate) {
       if (!selectedWord || !("speechSynthesis" in window)) return;
-      wi
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(selectedWord);
+      utter.lang = "en-US";
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById("btnSpeakNormal").onclick = () => speakWord(1.0);
+    document.getElementById("btnSpeakSlow").onclick = () => speakWord(0.7);
+
+    btnReset.addEventListener("click", () => {
+      playbackVideo.pause();
+      playbackVideo.classList.add("hidden");
+      liveVideo.classList.remove("hidden");
+      liveBadge.classList.remove("hidden");
+      btnReset.classList.add("hidden");
+      btnStart.disabled = false;
+      recDot.classList.add("ok");
+      badgeText.textContent = "AI Ready";
+      statusText.textContent = "Ready to record again.";
+    });
+
+    init();
+  </script>
+</body>
+</html>
