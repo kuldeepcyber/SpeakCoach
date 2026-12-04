@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceSpeak Coach — Zero-Cost MVP</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .prompt-box {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .video-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 16 / 9;
+      margin-bottom: 12px;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #liveVideo { transform: scaleX(-1); }
+    .live-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.rec { background: var(--bad); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .meter {
+      background: #0b1220;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .meter-label { font-size: 0.78rem; color: var(--muted); }
+    .meter-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-danger { background: var(--bad); color: #fff; }
+    .btn-ghost { background: #334155; color: var(--text); }
+    .status { font-size: 0.88rem; color: var(--muted); margin-left: auto; }
+    .transcript {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .word-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+    }
+    .word-chip.good { border-color: var(--good); background: rgba(34, 197, 94, 0.15); }
+    .word-chip.warn { border-color: var(--warn); background: rgba(245, 158, 11, 0.18); }
+    .word-chip.active { outline: 2px solid var(--accent); }
+    .coach-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: #0b1220;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .coach-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .coach-word { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .coach-row { margin: 6px 0; font-size: 0.92rem; }
+    .coach-row strong { color: #e2e8f0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>FaceSpeak Coach (₹0 Prototype)</h1>
+    <p class="subtitle">100% in-browser facial expression + English speaking coach. Nothing is uploaded.</p>
+
+    <div class="card">
+      <div class="prompt-box">
+        <strong>Try reading this into the camera:</strong><br />
+        "Hello everyone, I am really <b>excited</b> to share an <b>important</b> update today.
+        <b>Unfortunately</b>, we faced a small <b>problem</b>, but the final result is <b>amazing</b>!"
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="video-wrap">
+        <video id="liveVideo" autoplay playsinline muted></video>
+        <video id="playbackVideo" controls playsinline class="hidden"></video>
+        <div class="live-badge" id="liveBadge">
+          <span class="dot" id="recDot"></span>
+          <span id="badgeText">Loading AI model...</span>
+        </div>
+      </div>
+
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-label">Smile</div>
+          <div class="meter-val" id="mSmile">0%</div>
+        </div>
+        <div class="meter">
+          <div class="meter-label">Eyebrow Energy</div>
+          <div class="meter-val" id="mBrow">0%</div>
+        </div>
+        <div class="meter">
+          <div class="meter-label">Eye Contact</div>
+          <div class="meter-val" id="mEye">—</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn-primary" disabled>Start Recording</button>
+        <button id="btnStop" class="btn-danger" disabled>Stop &amp; Analyze</button>
+        <button id="btnReset" class="btn-ghost hidden">Record Again</button>
+        <span class="status" id="statusText">Initializing MediaPipe...</span>
+      </div>
+    </div>
+
+    <div class="card hidden" id="resultsCard">
+      <strong>Word-by-Word Feedback</strong>
+      <p class="subtitle" style="margin:4px 0 8px;">
+        Click any word to jump the video to that moment and see your expression + pronunciation tip.
+      </p>
+      <div class="transcript" id="transcriptBox"></div>
+      <div class="coach-panel hidden" id="coachPanel">
+        <div class="coach-header">
+          <div>
+            <span class="coach-word" id="cWord"></span>
+            <span style="color:var(--muted); font-size:0.85rem;" id="cTime"></span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-ghost" id="btnSpeakNormal" style="padding:6px 10px; font-size:0.85rem;">Listen</button>
+            <button class="btn-ghost" id="btnSpeakSlow" style="padding:6px 10px; font-size:0.85rem;">Slow (0.7x)</button>
+          </div>
+        </div>
+        <div class="coach-row"><strong>What your face did:</strong> <span id="cActual"></span></div>
+        <div class="coach-row"><strong>Target expression:</strong> <span id="cTarget"></span></div>
+        <div class="coach-row"><strong>Delivery tip:</strong> <span id="cTip"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      FilesetResolver,
+      FaceLandmarker
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
+
+    // Word-level expression rules (expand this dictionary anytime!)
+    const WORD_RULES = {
+      excited:       { mood: "enthusiastic", target: "Bright smile + slightly raised eyebrows", tip: "Stress the middle syllable: ex-CI-ted, with upward vocal energy." },
+      amazing:       { mood: "enthusiastic", target: "Warm smile + open, expressive eyes", tip: "Stretch the 'MA' sound slightly: a-MA-zing." },
+      happy:         { mood: "enthusiastic", target: "Natural smile reaching your eyes", tip: "Keep your tone light and crisp: HAP-py." },
+      great:         { mood: "enthusiastic", target: "Confident smile + steady eye contact", tip: "Pause briefly before or after 'great' to let it land." },
+      love:          { mood: "enthusiastic", target: "Warm smile + relaxed eyebrows", tip: "Soften your tone slightly to sound genuine." },
+      welcome:       { mood: "enthusiastic", target: "Friendly smile + direct eye contact", tip: "Say WEL-come clearly with an inviting tone." },
+      hello:         { mood: "enthusiastic", target: "Light smile + direct eye contact", tip: "Open with steady eye contact before speaking." },
+      important:     { mood: "emphatic",     target: "Raised eyebrows + locked eye contact", tip: "Slow down slightly and stress 'POR': im-POR-tant." },
+      definitely:    { mood: "emphatic",     target: "Slight head nod + confident eye contact", tip: "Pronounce clearly as DEF-i-nit-ly (4 syllables)." },
+      key:           { mood: "emphatic",     target: "Eyebrow lift + steady gaze", tip: "Give a tiny pause right after 'key' for emphasis." },
+      unfortunately: { mood: "empathetic",   target: "Relaxed/neutral mouth + slight inner brow lift", tip: "Drop your pitch slightly: un-FOR-tu-nate-ly." },
+      problem:       { mood: "empathetic",   target: "Serious, focused look (avoid smiling)", tip: "Keep steady eye contact so you look composed: PROB-lem." },
+      sorry:         { mood: "empathetic",   target: "Soft eyes + neutral mouth (no smile)", tip: "Slow down slightly to sound sincere." },
+      difficult:     { mood: "empathetic",   target: "Focused eyebrows + steady gaze", tip: "Stress the first syllable: DIF-fi-cult." }
+    };
+
+    // DOM elements
+    const liveVideo = document.getElementById("liveVideo");
+    const playbackVideo = document.getElementById("playbackVideo");
+    const liveBadge = document.getElementById("liveBadge");
+    const recDot = document.getElementById("recDot");
+    const badgeText = document.getElementById("badgeText");
+    const mSmile = document.getElementById("mSmile");
+    const mBrow = document.getElementById("mBrow");
+    const mEye = document.getElementById("mEye");
+    const btnStart = document.getElementById("btnStart");
+    const btnStop = document.getElementById("btnStop");
+    const btnReset = document.getElementById("btnReset");
+    const statusText = document.getElementById("statusText");
+    const resultsCard = document.getElementById("resultsCard");
+    const transcriptBox = document.getElementById("transcriptBox");
+    const coachPanel = document.getElementById("coachPanel");
+
+    // State
+    let faceLandmarker = null;
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recognition = null;
+    let isRecording = false;
+    let recordStartTime = 0;
+    let lastVideoTime = -1;
+    let lastSampleTime = 0;
+    let faceTimeline = [];   // [{ t, smile, brow, eyeContact }]
+    let wordTimeline = [];   // [{ word, clean, t }]
+    let selectedWord = "";
+
+    // 1. Initialize MediaPipe Face Landmarker + Camera
+    async function init() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm"
+        );
+        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+            delegate: "GPU"
+          },
+          outputFaceBlendshapes: true,
+          runningMode: "VIDEO",
+          numFaces: 1
+        });
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 360, facingMode: "user" },
+          audio: true
+        });
+        liveVideo.srcObject = mediaStream;
+        await liveVideo.play();
+
+        badgeText.textContent = "Camera Ready";
+        statusText.textContent = "Ready. Use Chrome/Edge for best speech tracking.";
+        btnStart.disabled = false;
+        requestAnimationFrame(trackFaceLoop);
+      } catch (err) {
+        statusText.textContent = "Error: " + err.message;
+        badgeText.textContent = "Setup failed";
+      }
+    }
+
+    // 2. Real-time MediaPipe Face Loop
+    function trackFaceLoop() {
+      if (faceLandmarker && liveVideo.readyState >= 2 && !liveVideo.classList.contains("hidden")) {
+        if (liveVideo.currentTime !== lastVideoTime) {
+          lastVideoTime = liveVideo.currentTime;
+          const now = performance.now();
+          const result = faceLandmarker.detectForVideo(liveVideo, now);
+
+          if (result.faceBlendshapes && result.faceBlendshapes.length > 0) {
+            const scores = {};
+            for (const c of result.faceBlendshapes[0].categories) {
+              scores[c.categoryName] = c.score;
+            }
+            const smile = ((scores.mouthSmileLeft || 0) + (scores.mouthSmileRight || 0)) / 2;
+            const brow = Math.max(
+              scores.browInnerUp || 0,
+              ((scores.browOuterUpLeft || 0) + (scores.browOuterUpRight || 0)) / 2
+            );
+            const lookAway = Math.max(
+              scores.eyeLookDownLeft || 0,
+              scores.eyeLookDownRight || 0,
+              scores.eyeLookOutLeft || 0,
+              scores.eyeLookOutRight || 0
+            );
+            const eyeContact = lookAway < 0.42;
+
+            mSmile.textContent = Math.round(smile * 100) + "%";
+            mBrow.textContent = Math.round(brow * 100) + "%";
+            mEye.textContent = eyeContact ? "Good" : "Look at lens";
+
+            if (isRecording && now - lastSampleTime >= 200) {
+              lastSampleTime = now;
+              faceTimeline.push({
+                t: (now - recordStartTime) / 1000,
+                smile,
+                brow,
+                eyeContact
+              });
+            }
+          }
+        }
+      }
+      requestAnimationFrame(trackFaceLoop);
+    }
+
+    // 3. Start Recording + Web Speech Recognition
+    btnStart.addEventListener("click", () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("Web Speech API is not supported in this browser. Please open this page in Chrome or Edge.");
+        return;
+      }
+
+      recordedChunks = [];
+      faceTimeline = [];
+      wordTimeline = [];
+      resultsCard.classList.add("hidden");
+      coachPanel.classList.add("hidden");
+
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
+        ? "video/webm;codecs=vp8,opus"
+        : "video/webm";
+
+      mediaRecorder = new MediaRecorder(mediaStream, { mimeType });
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = showAnalysis;
+
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = "en-US";
+
+      let lastChunkEndTime = 0;
+      recognition.onresult = (event) => {
+        const chunkEndTime = (performance.now() - recordStartTime) / 1000;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            const words = event.results[i][0].transcript.trim().split(/\s+/);
+            const chunkStart = Math.max(lastChunkEndTime, chunkEndTime - words.length * 0.42);
+            const step = (chunkEndTime - chunkStart) / Math.max(words.length, 1);
+
+            words.forEach((w, idx) => {
+              const clean = w.toLowerCase().replace(/[^a-z']/g, "");
+              if (clean) {
+                wordTimeline.push({
+                  word: w,
+                  clean,
+                  t: Math.max(0, chunkStart + idx * step)
+                });
+              }
+            });
+            lastChunkEndTime = chunkEndTime;
+          }
+        }
+      };
+
+      recordStartTime = performance.now();
+      lastSampleTime = 0;
+      isRecording = true;
+      mediaRecorder.start();
+      recognition.start();
+
+      btnStart.disabled = true;
+      btnStop.disabled = false;
+      recDot.classList.add("rec");
+      badgeText.textContent = "Recording...";
+      statusText.textContent = "Speak clearly into the camera, then click Stop.";
+    });
+
+    // 4. Stop Recording
+    btnStop.addEventListener("click", () => {
+      isRecording = false;
+      btnStop.disabled = true;
+      recDot.classList.remove("rec");
+      badgeText.textContent = "Analyzing...";
+      if (recognition) recognition.stop();
+      setTimeout(() => {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }, 450);
+    });
+
+    // 5. Match Face Snapshot to Each Word & Render UI
+    function getNearestFace(t) {
+      if (!faceTimeline.length) return { smile: 0, brow: 0, eyeContact: true };
+      return faceTimeline.reduce((best, cur) =>
+        Math.abs(cur.t - t) < Math.abs(best.t - t) ? cur : best
+      );
+    }
+
+    function evaluateWord(entry) {
+      const face = getNearestFace(entry.t);
+      const rule = WORD_RULES[entry.clean];
+      let status = "neutral";
+      let target = "Natural relaxed face + steady eye contact";
+      let tip = "Pronounce clearly at a steady pace.";
+
+      if (rule) {
+        target = rule.target;
+        tip = rule.tip;
+        if (rule.mood === "enthusiastic") {
+          status = face.smile >= 0.25 && face.eyeContact ? "good" : "warn";
+        } else if (rule.mood === "emphatic") {
+          status = face.brow >= 0.18 && face.eyeContact ? "good" : "warn";
+        } else if (rule.mood === "empathetic") {
+          status = face.smile < 0.2 && face.eyeContact ? "good" : "warn";
+        }
+      } else if (!face.eyeContact) {
+        status = "warn";
+        tip = "Your eyes drifted away from the camera lens on this word.";
+      }
+
+      const actual = `Smile ${Math.round(face.smile * 100)}%, Eyebrow energy ${Math.round(face.brow * 100)}%, Eye contact: ${face.eyeContact ? "Good" : "Looking away"}`;
+      return { ...entry, status, actual, target, tip };
+    }
+
+    function showAnalysis() {
+      const blob = new Blob(recordedChunks, { type: "video/webm" });
+      playbackVideo.src = URL.createObjectURL(blob);
+      liveVideo.classList.add("hidden");
+      liveBadge.classList.add("hidden");
+      playbackVideo.classList.remove("hidden");
+      btnReset.classList.remove("hidden");
+      resultsCard.classList.remove("hidden");
+
+      transcriptBox.innerHTML = "";
+      if (!wordTimeline.length) {
+        transcriptBox.innerHTML = `<span style="color:var(--muted);">No speech detected. Check your mic permission and speak in English.</span>`;
+        statusText.textContent = "Analysis complete (no words detected).";
+        return;
+      }
+
+      const analyzed = wordTimeline.map(evaluateWord);
+      analyzed.forEach((item) => {
+        const chip = document.createElement("button");
+        chip.className = `word-chip ${item.status}`;
+        chip.textContent = item.word;
+        chip.onclick = () => {
+          document.querySelectorAll(".word-chip").forEach((el) => el.classList.remove("active"));
+          chip.classList.add("active");
+          playbackVideo.currentTime = Math.max(0, item.t - 0.15);
+          playbackVideo.play();
+          showCoachCard(item);
+        };
+        transcriptBox.appendChild(chip);
+      });
+
+      const firstInteresting = analyzed.find((x) => x.status === "warn") || analyzed[0];
+      showCoachCard(firstInteresting);
+      statusText.textContent = `Analyzed ${analyzed.length} words! Tap any highlighted word.`;
+    }
+
+    function showCoachCard(item) {
+      selectedWord = item.clean;
+      document.getElementById("cWord").textContent = `"${item.word}"`;
+      document.getElementById("cTime").textContent = ` at ${item.t.toFixed(1)}s`;
+      document.getElementById("cActual").textContent = item.actual;
+      document.getElementById("cTarget").textContent = item.target;
+      document.getElementById("cTip").textContent = item.tip;
+      coachPanel.classList.remove("hidden");
+    }
+
+    function speakWord(rate) {
+      if (!selectedWord || !("speechSynthesis" in window)) return;
+      wi
