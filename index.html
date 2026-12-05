@@ -4,35 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SpeakCoach — Free IELTS &amp; Interview Speaking Practice with Instant Feedback</title>
-  <meta name="description" content="Practise speaking out loud for IELTS, job interviews, and presentations. Get instant, privacy-first word-by-word feedback on pace, fillers, eye contact, and facial expression." />
+  <meta name="description" content="Practise speaking out loud for IELTS, job interviews, and presentations with Indian-accent Male & Female animated demo sessions and instant word-by-word voice and facial expression feedback." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    :root {
-      --brand: #1e40af;
-      --brand-light: #eff6ff;
-      --warn: #d97706;
-      --good: #059669;
-    }
     html { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 16px; }
-    body { min-height: 100vh; }
-    .dark-mode { background-color: #0f172a !important; color: #f1f5f9 !important; }
-    .dark-mode .surface-card { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
-    .dark-mode .surface-soft { background-color: #0f172a !important; border-color: #334155 !important; }
-    .dark-mode .text-muted { color: #94a3b8 !important; }
-    .dark-mode .nav-bar { background-color: rgba(15, 23, 42, 0.92) !important; border-color: #334155 !important; }
-    .dark-mode input, .dark-mode textarea, .dark-mode select { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    body { min-height: 100vh; transition: background-color 0.2s ease, color 0.2s ease; }
+
+    /* Comprehensive Dark Mode Overrides */
+    body.dark-mode { background-color: #0b1120 !important; color: #f1f5f9 !important; }
+    body.dark-mode .nav-bar { background-color: rgba(15, 23, 42, 0.94) !important; border-color: #1e293b !important; }
+    body.dark-mode .surface-card,
+    body.dark-mode .bg-white { background-color: #162032 !important; border-color: #293548 !important; color: #f1f5f9 !important; }
+    body.dark-mode .surface-soft,
+    body.dark-mode .bg-slate-50 { background-color: #0f172a !important; border-color: #293548 !important; color: #e2e8f0 !important; }
+    body.dark-mode .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    body.dark-mode .bg-slate-200 { background-color: #334155 !important; color: #f1f5f9 !important; }
+    body.dark-mode .bg-blue-50,
+    body.dark-mode .bg-blue-50\/60,
+    body.dark-mode .bg-blue-50\/70 { background-color: #172554 !important; border-color: #1e40af !important; color: #dbeafe !important; }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/60 { background-color: #064e3b !important; border-color: #059669 !important; color: #d1fae5 !important; }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-amber-50\/50 { background-color: #451a03 !important; border-color: #b45309 !important; color: #fef3c7 !important; }
+    body.dark-mode .bg-purple-50 { background-color: #3b0764 !important; border-color: #7e22ce !important; color: #f3e8ff !important; }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 { color: #f8fafc !important; }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-muted { color: #cbd5e1 !important; }
+    body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    body.dark-mode .text-blue-950,
+    body.dark-mode .text-blue-900,
+    body.dark-mode .text-blue-800 { color: #93c5fd !important; }
+    body.dark-mode .text-emerald-900,
+    body.dark-mode .text-emerald-800,
+    body.dark-mode .text-emerald-700 { color: #6ee7b7 !important; }
+    body.dark-mode .text-amber-900,
+    body.dark-mode .text-amber-800 { color: #fcd34d !important; }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-300 { border-color: #334155 !important; }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+
     #liveVideo { transform: scaleX(-1); }
+    .avatar-nod { transform: translateY(5px) scale(1.03); }
+    .avatar-wrap { transition: transform 0.2s ease; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
-  <!-- Toast Banner (replaces alert/confirm) -->
-  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+  <!-- Toast Banner -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
   <!-- Top Navigation -->
   <header class="nav-bar sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -43,11 +72,12 @@
       </button>
       <nav aria-label="Main navigation" class="flex items-center gap-1 sm:gap-2">
         <button data-nav="landing" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Home</button>
+        <button data-nav="demos" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Demos</button>
         <button data-nav="practice" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Practice</button>
         <button data-nav="results" id="navResultsBtn" type="button" class="nav-btn hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Results</button>
         <button data-nav="progress" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Progress</button>
         <button id="btnDarkToggle" type="button" aria-label="Toggle dark mode" class="ml-1 rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100">
-          <i data-lucide="moon" class="h-4 w-4"></i>
+          <i id="darkIcon" data-lucide="moon" class="h-4 w-4"></i>
         </button>
       </nav>
     </div>
@@ -67,16 +97,20 @@
             Practise speaking out loud. See exactly what to fix.
           </h1>
           <p class="text-muted text-base sm:text-lg text-slate-600">
-            Built for students and job seekers preparing for IELTS, PTE, TOEFL, interviews, and on-camera presentations—get honest, word-by-word feedback on your voice and facial expression right in your browser.
+            Watch Indian-accent Male &amp; Female animated demo sessions first, then speak to your camera for honest, word-by-word feedback on pace (WPM), fillers, eye contact, and facial expression.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <button id="heroStartBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
               <span>Start practising</span>
               <i data-lucide="arrow-right" class="h-4 w-4"></i>
             </button>
+            <button id="heroDemosBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="play-circle" class="h-4 w-4 text-blue-800"></i>
+              <span>Watch Indian English Demos</span>
+            </button>
             <button id="heroProgressBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
               <i data-lucide="trending-up" class="h-4 w-4"></i>
-              <span>View progress</span>
+              <span>Progress</span>
             </button>
           </div>
         </div>
@@ -88,24 +122,24 @@
         <div class="grid gap-4 sm:grid-cols-3">
           <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
-              <i data-lucide="list-checks" class="h-5 w-5"></i>
+              <i data-lucide="play-square" class="h-5 w-5"></i>
             </div>
-            <h3 class="font-semibold text-base mb-1">1. Choose a prompt</h3>
-            <p class="text-muted text-sm text-slate-600">Pick from 60+ IELTS, interview, and presentation prompts—or paste your own script into the teleprompter.</p>
+            <h3 class="font-semibold text-base mb-1">1. Watch a demo or pick a prompt</h3>
+            <p class="text-muted text-sm text-slate-600">Learn expression &amp; pronunciation from category-wise Indian English Male &amp; Female demos, or pick from 60+ prompts.</p>
           </div>
           <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
               <i data-lucide="video" class="h-5 w-5"></i>
             </div>
             <h3 class="font-semibold text-base mb-1">2. Speak to your camera</h3>
-            <p class="text-muted text-sm text-slate-600">Calibrate your neutral face in 3 seconds, then record while live meters track eye contact, volume, and pace.</p>
+            <p class="text-muted text-sm text-slate-600">Calibrate your neutral face in 3 seconds, then record while live meters track WPM pace, eye contact, and volume.</p>
           </div>
           <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
-              <i data-lucide="play-circle" class="h-5 w-5"></i>
+              <i data-lucide="check-circle-2" class="h-5 w-5"></i>
             </div>
             <h3 class="font-semibold text-base mb-1">3. Replay every word</h3>
-            <p class="text-muted text-sm text-slate-600">Tap any word in your transcript to jump straight to that moment and compare your expression against the target range.</p>
+            <p class="text-muted text-sm text-slate-600">Tap any word in your transcript to jump straight to that moment and compare your expression % against the target range.</p>
           </div>
         </div>
       </div>
@@ -118,7 +152,7 @@
             <i data-lucide="gauge" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
             <div>
               <h3 class="font-semibold text-sm">Pace (WPM)</h3>
-              <p class="text-muted text-sm text-slate-600">Checks whether you stay in the clear 120–160 words per minute zone.</p>
+              <p class="text-muted text-sm text-slate-600">Tracks live and final words per minute against the 120–160 WPM clarity target.</p>
             </div>
           </div>
           <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
@@ -132,7 +166,7 @@
             <i data-lucide="pause-circle" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
             <div>
               <h3 class="font-semibold text-sm">Long pauses &amp; pitch</h3>
-              <p class="text-muted text-sm text-slate-600">Detects silences over 2 seconds and measures vocal pitch variety.</p>
+              <p class="text-muted text-sm text-slate-600">Detects silences over 2 seconds and rates vocal pitch variety.</p>
             </div>
           </div>
           <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
@@ -167,7 +201,7 @@
             <span>Your video never leaves your device.</span>
           </div>
           <p class="text-sm text-emerald-900/90">
-            Face tracking, voice volume, pause detection, and video playback run locally in your browser. Note that live captions in Chrome use Google's browser speech service, and optional server audio transcription is strictly opt-in.
+            Face tracking, voice volume, pause detection, and video playback run locally in your browser. Live captions in Chrome use Google's browser speech service, and optional server transcription is strictly opt-in.
           </p>
         </div>
         <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
@@ -192,52 +226,161 @@
         </p>
       </div>
 
-      <!-- Footer + Contact Form (No raw email exposed) -->
-      <footer class="surface-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <div class="grid gap-8 md:grid-cols-2">
-          <div class="space-y-3">
-            <div class="flex items-center gap-2 font-bold text-lg text-blue-900">
-              <i data-lucide="mic" class="h-5 w-5"></i>
-              <span>SpeakCoach</span>
-            </div>
-            <p class="text-muted text-sm text-slate-600">
-              Created by <strong>Kuldeep</strong>. Free, privacy-first speaking practice for learners everywhere.
-            </p>
-            <div class="flex items-center gap-3 pt-1">
-              <a href="https://github.com/kuldeepcyber/SpeakCoach" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                <i data-lucide="github" class="h-4 w-4"></i>
-                <span>GitHub</span>
-              </a>
-              <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                <i data-lucide="linkedin" class="h-4 w-4"></i>
-                <span>LinkedIn</span>
-              </a>
-            </div>
+      <!-- Clean Footer (Contact form removed as requested) -->
+      <footer class="surface-card rounded-2xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 font-bold text-lg text-blue-900">
+            <i data-lucide="mic" class="h-5 w-5"></i>
+            <span>SpeakCoach</span>
           </div>
-
-          <form id="contactForm" class="space-y-3">
-            <h3 class="font-semibold text-base">Contact Kuldeep</h3>
-            <div>
-              <label for="contactName" class="block text-sm font-medium mb-1">Your name</label>
-              <input id="contactName" type="text" required placeholder="Your name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-700 focus:outline-none" />
-            </div>
-            <div>
-              <label for="contactMessage" class="block text-sm font-medium mb-1">Message or feedback</label>
-              <textarea id="contactMessage" rows="2" required placeholder="Share feedback, bug reports, or feature ideas..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-700 focus:outline-none"></textarea>
-            </div>
-            <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-blue-800 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900">
-              <i data-lucide="send" class="h-4 w-4"></i>
-              <span>Send message</span>
-            </button>
-            <p id="contactStatus" aria-live="polite" class="text-xs text-slate-500"></p>
-          </form>
+          <p class="text-muted text-sm text-slate-600">
+            Created by <strong>Kuldeep</strong>. Free, privacy-first speaking practice for learners everywhere.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="https://github.com/kuldeepcyber/SpeakCoach" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <i data-lucide="github" class="h-4 w-4"></i>
+            <span>GitHub</span>
+          </a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <i data-lucide="linkedin" class="h-4 w-4"></i>
+            <span>LinkedIn</span>
+          </a>
         </div>
       </footer>
     </section>
 
-    <!-- ==================== 2. PRACTICE PAGE (/practice) ==================== -->
+    <!-- ==================== 2. INDIAN ENGLISH ANIMATED DEMO LIBRARY ==================== -->
+    <section id="view-demos" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Indian English Demo Sessions</h1>
+          <p class="text-muted text-sm text-slate-600">Watch full conversational clips with Indian Male &amp; Female voices, live facial expression animations, and everyday high-frequency English words.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Voice:</span>
+          <button id="btnVoiceMale" type="button" class="rounded-lg bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white">Indian Male</button>
+          <button id="btnVoiceFemale" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Indian Female</button>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="demoCategoryTabs" class="flex flex-wrap gap-2"></div>
+
+      <!-- Active Demo Video Stage -->
+      <div class="grid gap-5 lg:grid-cols-12">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="surface-card rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="activeDemoCat" class="text-xs font-bold uppercase tracking-wider text-blue-800">Daily Conversation</span>
+                <h2 id="activeDemoTitle" class="text-lg font-bold">Select a session below</h2>
+              </div>
+              <span id="activeDemoDuration" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">~1.5 min</span>
+            </div>
+
+            <!-- Animated Expressive Indian Presenter Stage -->
+            <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 p-5 text-center text-white border border-slate-800">
+              <div id="demoAvatarWrap" class="avatar-wrap mx-auto w-40 h-40">
+                <svg viewBox="0 0 180 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Shoulders / Outfit -->
+                  <path id="avOutfit" d="M 30 175 Q 90 135 150 175 Z" fill="#1e40af" />
+                  <!-- Female Long Hair Back (toggled via JS) -->
+                  <path id="avHairFemaleBack" class="hidden" d="M 42 78 Q 36 135 50 158 L 130 158 Q 144 135 138 78 Z" fill="#1e1b18" />
+                  <!-- Neck -->
+                  <rect x="76" y="122" width="28" height="24" rx="10" fill="#d99b6c" />
+                  <!-- Face (warm Indian skin tone) -->
+                  <ellipse cx="90" cy="84" rx="44" ry="50" fill="#e0a477" stroke="#38bdf8" stroke-width="2" />
+                  <!-- Male Hair -->
+                  <path id="avHairMale" d="M 46 72 Q 52 30 90 30 Q 128 30 134 72 Q 122 48 90 48 Q 58 48 46 72 Z" fill="#18181b" />
+                  <!-- Female Hair Front + Bindi -->
+                  <path id="avHairFemaleFront" class="hidden" d="M 45 76 Q 48 28 90 28 Q 132 28 135 76 Q 118 46 90 46 Q 62 46 45 76 Z" fill="#18181b" />
+                  <circle id="avBindi" class="hidden" cx="90" cy="64" r="2.6" fill="#dc2626" />
+                  <!-- Cheeks -->
+                  <circle id="avCheekL" cx="62" cy="94" r="8" fill="#fb7185" fill-opacity="0.2" />
+                  <circle id="avCheekR" cx="118" cy="94" r="8" fill="#fb7185" fill-opacity="0.2" />
+                  <!-- Eyebrows -->
+                  <path id="avBrowL" d="M 59 68 Q 70 63 80 68" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+                  <path id="avBrowR" d="M 100 68 Q 110 63 121 68" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+                  <!-- Eyes -->
+                  <circle cx="70" cy="80" r="6" fill="#111827" />
+                  <circle cx="110" cy="80" r="6" fill="#111827" />
+                  <circle cx="72" cy="78" r="2" fill="#ffffff" />
+                  <circle cx="112" cy="78" r="2" fill="#ffffff" />
+                  <!-- Nose -->
+                  <path d="M 90 80 L 87 94 L 93 94" fill="none" stroke="#b97b4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <!-- Mouth -->
+                  <path id="avMouth" d="M 72 109 Q 90 116 108 109" fill="none" stroke="#881337" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <div class="mt-2 flex flex-wrap justify-center gap-2 text-xs">
+                <span id="libMoodBadge" class="rounded-full bg-blue-600/30 border border-blue-400 px-3 py-1 font-semibold text-blue-100">Ready to play</span>
+                <span id="libSmileBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Smile: 10–30%</span>
+                <span id="libBrowBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Eyebrow: 10–25%</span>
+                <span id="libStressBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-amber-300">Eye contact: Direct</span>
+              </div>
+              <p id="libLiveTip" class="mt-2.5 text-xs text-slate-300 min-h-[1.25rem]">Tap Play Session to watch the animated Indian English delivery word by word.</p>
+            </div>
+
+            <!-- Controls & Voice Pace Config -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnLibPlay" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">
+                  <i data-lucide="play" class="h-4 w-4"></i>
+                  <span>Play Demo Session</span>
+                </button>
+                <button id="btnLibStop" type="button" class="hidden inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+                  <i data-lucide="square" class="h-4 w-4"></i>
+                  <span>Stop</span>
+                </button>
+                <select id="libRateSelect" aria-label="Demo speed" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+                  <option value="0.78" selected>Slow Clear Narrator (0.78x)</option>
+                  <option value="0.65">Ultra Slow Word Study (0.65x)</option>
+                  <option value="0.92">Indian Natural (0.92x)</option>
+                  <option value="1.08">Fluent Fast (1.08x)</option>
+                </select>
+                <button id="btnPracticeThisDemo" type="button" class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-blue-800 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100">
+                  <i data-lucide="video" class="h-4 w-4"></i>
+                  <span>Practice This Script</span>
+                </button>
+              </div>
+              <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center gap-3 text-xs">
+                <div class="flex items-center gap-2">
+                  <label for="libVoiceSelect" class="font-semibold text-slate-600">Fallback Voice:</label>
+                  <select id="libVoiceSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs max-w-[165px]"></select>
+                </div>
+                <label class="inline-flex items-center gap-1.5 font-medium text-slate-600 cursor-pointer">
+                  <input id="togglePhrasePauses" type="checkbox" checked class="rounded border-slate-300 text-blue-800" />
+                  <span>Pause between phrases</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-blue-50 px-2.5 py-1 font-semibold text-blue-900 cursor-pointer hover:bg-blue-100">
+                  <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+                  <span>Load Custom MP3</span>
+                  <input id="customDemoAudioInput" type="file" accept="audio/*" class="hidden" />
+                </label>
+                <span id="studioAudioBadge" class="text-emerald-700 font-semibold ml-auto">Studio Audio Ready</span>
+              </div>
+              <audio id="studioAudioEl" class="hidden" preload="auto"></audio>
+            </div>
+
+            <!-- Live Highlighted Karaoke Script -->
+            <div id="libKaraokeBox" class="surface-soft max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm sm:text-base leading-relaxed flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Category Clip List -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-500">Practice Clips in This Category</h3>
+            <div id="demoSessionList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PRACTICE PAGE (/practice) ==================== -->
     <section id="view-practice" class="hidden space-y-5">
-      <!-- Step Indicator -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Practice Room</h1>
@@ -260,13 +403,13 @@
 
         <div class="grid gap-4 md:grid-cols-2">
           <div>
-            <label for="promptSelect" class="block text-sm font-semibold mb-1.5">Select a prompt (10+ per goal)</label>
+            <label for="promptSelect" class="block text-sm font-semibold mb-1.5">Select a prompt (10 per goal)</label>
             <select id="promptSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-700 focus:outline-none"></select>
           </div>
           <div class="flex items-end gap-2">
             <button id="btnRandomPrompt" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
               <i data-lucide="shuffle" class="h-4 w-4"></i>
-              <span>Random prompt</span>
+              <span>Random</span>
             </button>
             <button id="btnGoStep2" type="button" class="ml-auto inline-flex items-center gap-2 rounded-xl bg-blue-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">
               <span>Continue to Camera</span>
@@ -284,13 +427,13 @@
               <button id="btnStartPrep" type="button" class="rounded-lg bg-blue-800 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-900">Start 1-min prep</button>
             </div>
           </div>
-          <label for="ieltsNotes" class="block text-xs font-medium text-blue-900">Prep notes (bullet points only)</label>
+          <label for="ieltsNotes" class="block text-xs font-medium text-blue-900">Prep notes</label>
           <textarea id="ieltsNotes" rows="2" placeholder="Jot down quick keywords during your 1-minute prep..." class="w-full rounded-lg border border-blue-200 bg-white p-2.5 text-sm"></textarea>
         </div>
 
-        <!-- Editable Script / Prompt Text -->
+        <!-- Editable Script -->
         <div>
-          <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
             <label for="scriptTextarea" class="text-sm font-semibold">Prompt / Custom Script</label>
             <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
               <input id="toggleScriptMode" type="checkbox" checked class="rounded border-slate-300 text-blue-800" />
@@ -300,18 +443,21 @@
           <textarea id="scriptTextarea" rows="3" class="w-full rounded-xl border border-slate-300 p-3 text-base leading-relaxed focus:border-blue-700 focus:outline-none"></textarea>
         </div>
 
-        <!-- Guided Demo Player (TTS + onboundary + Android timer fallback, no cartoon avatar) -->
+        <!-- Quick Indian Accent Demo Bar right inside Practice -->
         <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <i data-lucide="volume-2" class="h-4 w-4 text-blue-800"></i>
-              <span class="text-sm font-semibold">Listen &amp; Watch Delivery Demo</span>
+              <span class="text-sm font-semibold">Quick Indian English Demo of This Script</span>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="demoRateSelect" class="sr-only">Demo playback speed</label>
-              <select id="demoRateSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
-                <option value="1">Normal (1.0x)</option>
-                <option value="0.8">Slow (0.8x)</option>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="practiceDemoGender" aria-label="Indian accent voice gender" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
+                <option value="male">Indian Male</option>
+                <option value="female">Indian Female</option>
+              </select>
+              <select id="demoRateSelect" aria-label="Demo playback speed" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
+                <option value="0.95">Normal</option>
+                <option value="0.78">Slow</option>
               </select>
               <button id="btnPlayDemo" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-900">
                 <i data-lucide="play" class="h-3.5 w-3.5"></i>
@@ -346,18 +492,15 @@
           </label>
         </div>
 
-        <!-- Mobile-first layout: Camera on top, teleprompter & meters directly below -->
         <div class="grid gap-4 lg:grid-cols-12">
-          <!-- Camera Column -->
           <div class="lg:col-span-7 space-y-3">
             <div class="relative overflow-hidden rounded-2xl bg-slate-950 aspect-[4/3] sm:aspect-video border border-slate-300">
               <video id="liveVideo" autoplay playsinline muted class="h-full w-full object-cover"></video>
 
-              <!-- Camera Off Overlay -->
               <div id="cameraOffOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 p-6 text-center text-white">
                 <i data-lucide="camera" class="h-10 w-10 text-blue-400 mb-3"></i>
                 <p class="font-semibold text-base mb-1">HD Camera &amp; Microphone Check</p>
-                <p class="text-xs sm:text-sm text-slate-300 max-w-sm mb-4">Your video stays on your device. Camera opens first, then the face model loads locally.</p>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-sm mb-4">Your video stays on your device. Camera opens first, then the face tracker loads locally.</p>
                 <button id="btnTurnOnCamera" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
                   <i data-lucide="video" class="h-4 w-4"></i>
                   <span>Turn on camera</span>
@@ -365,14 +508,12 @@
                 <div id="cameraErrorBox" class="hidden mt-4 max-w-md rounded-xl border border-amber-400/40 bg-amber-950/70 p-3 text-left text-xs text-amber-100"></div>
               </div>
 
-              <!-- Calibration Overlay -->
-              <div id="calibrationOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/70 p-4 text-center text-white backdrop-blur-xs">
+              <div id="calibrationOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/70 p-4 text-center text-white">
                 <p class="text-sm font-medium uppercase tracking-wider text-blue-300">3-Second Calibration</p>
                 <p class="mt-1 text-lg font-bold">Look at the camera with a relaxed face</p>
                 <div id="calCountdown" class="mt-3 text-4xl font-bold text-white">3</div>
               </div>
 
-              <!-- Status Badges -->
               <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
                 <span id="camStatusPill" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-semibold text-white">
                   <span id="camStatusDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
@@ -381,13 +522,11 @@
                 <span id="recordTimerPill" class="hidden rounded-full bg-red-600 px-3 py-1 font-mono text-xs font-bold text-white">00:00</span>
               </div>
 
-              <!-- Face Not Visible Warning -->
               <div id="noFaceBanner" role="alert" class="hidden absolute bottom-3 left-3 right-3 rounded-xl bg-amber-600/95 px-3 py-2 text-center text-xs font-semibold text-white">
                 Face not visible — centre your face and check lighting.
               </div>
             </div>
 
-            <!-- Lazy-load Progress Bar -->
             <div id="modelProgressWrap" class="hidden surface-card rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
               <div class="flex items-center justify-between text-xs font-medium">
                 <span id="modelProgressText">Loading MediaPipe face model...</span>
@@ -398,7 +537,6 @@
               </div>
             </div>
 
-            <!-- Action Controls -->
             <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center gap-2">
               <button id="btnCalibrate" type="button" disabled class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:opacity-40">
                 <i data-lucide="scan-face" class="h-4 w-4"></i>
@@ -416,9 +554,7 @@
             </div>
           </div>
 
-          <!-- Teleprompter & Live Meters Column (Directly below camera on mobile) -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Teleprompter Script Box -->
             <div id="teleprompterCard" class="surface-card rounded-2xl border border-slate-200 bg-white p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Teleprompter</span>
@@ -427,7 +563,6 @@
               <div id="teleprompterBody" class="max-h-44 sm:max-h-64 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-3 text-base sm:text-lg leading-relaxed font-medium text-slate-800"></div>
             </div>
 
-            <!-- Live Meters -->
             <div class="surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Metrics</span>
               <div class="grid grid-cols-3 gap-2">
@@ -461,7 +596,7 @@
       </div>
     </section>
 
-    <!-- ==================== 3. RESULTS PAGE (/practice/results) ==================== -->
+    <!-- ==================== 4. RESULTS PAGE (/practice/results) ==================== -->
     <section id="view-results" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -484,10 +619,8 @@
         </div>
       </div>
 
-      <!-- 6-Score Report Card -->
       <div id="reportCardsGrid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-      <!-- Top 3 Things to Fix Next Time -->
       <div class="surface-card rounded-2xl border border-amber-200 bg-amber-50/50 p-5 space-y-2.5">
         <div class="flex items-center gap-2 font-bold text-amber-900">
           <i data-lucide="target" class="h-5 w-5 text-amber-600"></i>
@@ -496,13 +629,11 @@
         <ol id="topFixesList" class="list-decimal pl-5 space-y-1.5 text-sm text-slate-800"></ol>
       </div>
 
-      <!-- Video Replay + Word-by-Word Inspection -->
       <div class="grid gap-5 lg:grid-cols-12">
         <div class="lg:col-span-6 space-y-3">
           <div class="overflow-hidden rounded-2xl bg-black aspect-video border border-slate-300">
             <video id="playbackVideo" controls playsinline class="h-full w-full object-cover"></video>
           </div>
-          <!-- Word Inspector Panel -->
           <div id="wordInspector" class="hidden surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -512,11 +643,11 @@
               <div class="flex items-center gap-1.5">
                 <button id="btnInspListen" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">
                   <i data-lucide="volume-2" class="h-3.5 w-3.5"></i>
-                  <span>Listen</span>
+                  <span>Listen (IN)</span>
                 </button>
                 <button id="btnInspSlow" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">
                   <i data-lucide="snail" class="h-3.5 w-3.5"></i>
-                  <span>Listen slowly</span>
+                  <span>Slow</span>
                 </button>
               </div>
             </div>
@@ -548,7 +679,6 @@
           <div class="surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="font-bold text-base">Tap any word to replay</h2>
-              <!-- Accessible Non-Color-Only Legend -->
               <div class="flex flex-wrap gap-2 text-xs">
                 <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-300 px-2 py-0.5 text-emerald-800 font-medium">
                   <i data-lucide="check" class="h-3 w-3"></i> Good
@@ -567,7 +697,6 @@
             <div id="wordChipsBox" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- Save Progress Prompt (Guest Mode) -->
           <div class="surface-card rounded-xl border border-blue-200 bg-blue-50/60 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="text-sm font-semibold text-blue-950">Session saved locally to Progress</p>
@@ -581,12 +710,12 @@
       </div>
     </section>
 
-    <!-- ==================== 4. PROGRESS PAGE (/progress) ==================== -->
+    <!-- ==================== 5. PROGRESS PAGE (/progress) ==================== -->
     <section id="view-progress" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Your Progress</h1>
-          <p class="text-muted text-sm text-slate-600">Track pace, filler words, and eye contact across sessions. Videos are never stored.</p>
+          <p class="text-muted text-sm text-slate-600">Track pace (WPM), filler words, and eye contact across sessions. Videos are never stored.</p>
         </div>
         <div class="flex items-center gap-3">
           <div class="surface-card rounded-xl border border-slate-200 bg-white px-4 py-2 text-center">
@@ -599,7 +728,6 @@
         </div>
       </div>
 
-      <!-- Trend Chart -->
       <div class="surface-card rounded-2xl border border-slate-200 bg-white p-5">
         <h2 class="font-bold text-base mb-3">Trends over time</h2>
         <div class="relative h-72">
@@ -607,7 +735,6 @@
         </div>
       </div>
 
-      <!-- Session History List -->
       <div class="surface-card rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
         <h2 class="font-bold text-base">Past Sessions</h2>
         <div id="historyList" class="space-y-2.5"></div>
@@ -616,7 +743,7 @@
   </main>
 
   <script type="module">
-    // ==================== SINGLE SOURCE OF TRUTH: TARGET RANGES ====================
+    // ==================== TARGETS & COACHING DICTIONARY ====================
     const MOOD_TARGETS = {
       enthusiastic: { label: "Enthusiastic", smile: { min: 30, max: 70 }, brow: { min: 15, max: 50 } },
       emphatic:     { label: "Emphatic",     smile: { min: 5,  max: 35 }, brow: { min: 20, max: 60 } },
@@ -625,29 +752,121 @@
     };
 
     const KEYWORD_COACHING = {
-      excited:       { mood: "enthusiastic", stress: "ex-CI-ted",       tip: "Lift your pitch on CI and let a genuine smile show." },
-      amazing:       { mood: "enthusiastic", stress: "a-MA-zing",       tip: "Stretch the MA vowel slightly with warm eyes." },
-      happy:         { mood: "enthusiastic", stress: "HAP-py",          tip: "Keep your tone light and relaxed." },
-      great:         { mood: "enthusiastic", stress: "GREAT",           tip: "Pause briefly right after the word to let it land." },
-      love:          { mood: "enthusiastic", stress: "LOVE",            tip: "Soften your tone slightly so it sounds authentic." },
-      proud:         { mood: "enthusiastic", stress: "PROUD",           tip: "Hold steady eye contact with a warm smile." },
-      enjoy:         { mood: "enthusiastic", stress: "en-JOY",          tip: "Stress JOY clearly with relaxed eyebrows." },
-      important:     { mood: "emphatic",     stress: "im-POR-tant",     tip: "Slow down slightly and raise eyebrows on POR." },
-      definitely:    { mood: "emphatic",     stress: "DEF-i-nit-ly",    tip: "Pronounce all four syllables cleanly." },
-      key:           { mood: "emphatic",     stress: "KEY",             tip: "Lock eye contact and add a short pause." },
-      impact:        { mood: "emphatic",     stress: "IM-pact",         tip: "Deliver with steady volume and clear articulation." },
-      solution:      { mood: "emphatic",     stress: "so-LU-tion",      tip: "Stress LU with confident posture." },
-      believe:       { mood: "emphatic",     stress: "be-LIEVE",        tip: "Hold your gaze steady to sound convincing." },
+      excited:       { mood: "enthusiastic", stress: "ex-CI-ted",         tip: "Lift pitch on CI and let a warm smile show." },
+      amazing:       { mood: "enthusiastic", stress: "a-MA-zing",         tip: "Stretch MA slightly with open, bright eyes." },
+      happy:         { mood: "enthusiastic", stress: "HAP-py",            tip: "Keep your tone light and relaxed." },
+      great:         { mood: "enthusiastic", stress: "GREAT",             tip: "Pause briefly right after the word to let it land." },
+      wonderful:     { mood: "enthusiastic", stress: "WON-der-ful",       tip: "Warm smile + clear first syllable." },
+      welcome:       { mood: "enthusiastic", stress: "WEL-come",          tip: "Open with friendly eye contact and a slight smile." },
+      thank:         { mood: "enthusiastic", stress: "THANK",             tip: "Gentle head nod shows genuine appreciation." },
+      love:          { mood: "enthusiastic", stress: "LOVE",              tip: "Soften your tone slightly so it sounds authentic." },
+      proud:         { mood: "enthusiastic", stress: "PROUD",             tip: "Hold steady eye contact with a confident smile." },
+      enjoy:         { mood: "enthusiastic", stress: "en-JOY",            tip: "Stress JOY clearly with relaxed eyebrows." },
+      opportunity:   { mood: "enthusiastic", stress: "op-por-TU-ni-ty",   tip: "Stress TU clearly with upbeat energy." },
+      important:     { mood: "emphatic",     stress: "im-POR-tant",       tip: "Slow down slightly and lift brows on POR." },
+      definitely:    { mood: "emphatic",     stress: "DEF-i-nit-ly",      tip: "Pronounce all four syllables cleanly." },
+      actually:      { mood: "emphatic",     stress: "AC-tu-al-ly",       tip: "Use deliberately for contrast, not as a filler." },
+      honestly:      { mood: "emphatic",     stress: "HON-est-ly",        tip: "Hold steady gaze to sound trustworthy." },
+      key:           { mood: "emphatic",     stress: "KEY",               tip: "Lock eye contact and add a short pause." },
+      impact:        { mood: "emphatic",     stress: "IM-pact",           tip: "Deliver with steady volume and clear articulation." },
+      solution:      { mood: "emphatic",     stress: "so-LU-tion",        tip: "Stress LU with confident posture." },
+      believe:       { mood: "emphatic",     stress: "be-LIEVE",          tip: "Hold your gaze steady to sound convincing." },
+      consistent:    { mood: "emphatic",     stress: "con-SIS-tent",      tip: "Raise brows slightly on SIS." },
       unfortunately: { mood: "empathetic",   stress: "un-FOR-tu-nate-ly", tip: "Keep a composed, neutral mouth (avoid smiling)." },
-      problem:       { mood: "empathetic",   stress: "PROB-lem",        tip: "Stay calm and serious with steady eye contact." },
-      challenge:     { mood: "empathetic",   stress: "CHAL-lenge",      tip: "Keep eyebrows focused rather than overly raised." },
-      difficult:     { mood: "empathetic",   stress: "DIF-fi-cult",     tip: "Stress DIF clearly without rushing." },
-      sorry:         { mood: "empathetic",   stress: "SOR-ry",          tip: "Lower your pace slightly to sound sincere." }
+      problem:       { mood: "empathetic",   stress: "PROB-lem",          tip: "Stay calm and serious with steady eye contact." },
+      challenge:     { mood: "empathetic",   stress: "CHAL-lenge",        tip: "Keep eyebrows focused rather than overly raised." },
+      difficult:     { mood: "empathetic",   stress: "DIF-fi-cult",       tip: "Stress DIF clearly without rushing." },
+      sorry:         { mood: "empathetic",   stress: "SOR-ry",            tip: "Lower your pace slightly to sound sincere." },
+      mistake:       { mood: "empathetic",   stress: "mis-TAKE",          tip: "Neutral mouth + steady eye contact shows ownership." }
     };
 
     const SINGLE_FILLERS = new Set(["um", "uh", "er", "ah", "like", "basically", "actually"]);
 
-    // ==================== 60 PROMPTS ACROSS 6 GOALS ====================
+    // ==================== CATEGORY-WISE INDIAN ENGLISH DEMO SESSIONS ====================
+    const DEMO_LIBRARY = {
+      "Daily Conversation": [
+        {
+          id: "daily-1",
+          title: "Everyday Catch-Up & Expressing Feelings",
+          duration: "~1.5 min",
+          focus: "hello, happy, actually, excited, problem, wonderful, thank",
+          script: "Good morning everyone! I am really happy to talk with you today. Actually, many of us know English grammar quite well, yet we hesitate when it is time to speak out loud. Earlier, I faced the exact same problem during college discussions. Unfortunately, I used to speak too fast and look away from the listener. Then I decided to practise for ten minutes every day. Honestly, the change has been wonderful! Now I feel excited to join conversations, share my ideas clearly, and listen with confidence. Thank you so much for watching, and remember that consistent effort definitely pays off."
+        },
+        {
+          id: "daily-2",
+          title: "Handling a Tough Day Calmly & Politely",
+          duration: "~1.5 min",
+          focus: "sorry, difficult, challenge, important, solution, great",
+          script: "Hi friends, today I want to share how to stay calm when things do not go as planned. Yesterday was a genuinely difficult day for me. Unfortunately, my internet stopped working right before an important online meeting, and I felt worried. I messaged my team immediately, said I am really sorry for the delay, and switched to mobile data. Every small challenge teaches us something useful. Instead of panicking, we must focus on the solution. In the end, the meeting went great, and everyone appreciated my calm attitude. That is why staying composed matters so much in everyday life."
+        }
+      ],
+      "Job Interviews": [
+        {
+          id: "job-1",
+          title: "Tell Me About Yourself (Fresher / Engineer)",
+          duration: "~1.5 min",
+          focus: "thank, opportunity, excited, proud, important, believe",
+          script: "Good morning, and thank you for this wonderful opportunity. I am a final-year engineering student who genuinely loves solving practical, real-world problems. Over the past year, I built hands-on web and hardware projects that taught me how to think clearly under deadlines. One project I am especially proud of helped local users save time every single day. Of course, building something from scratch was not always easy—I faced difficult technical bugs along the way. However, breaking each problem into small steps always led me to a clean solution. I am truly excited about this role because I believe my skills and curiosity can create real impact from day one."
+        },
+        {
+          id: "job-2",
+          title: "Explaining a Mistake & What You Learned",
+          duration: "~1.5 min",
+          focus: "honestly, mistake, unfortunately, key, definitely, great",
+          script: "Honestly, making a mistake during an important project is never comfortable, but it taught me a key lesson. During my internship, I submitted a report without double-checking one calculation. Unfortunately, that small error delayed our team review by half a day. As soon as I noticed it, I informed my mentor directly, said sorry, and fixed the numbers immediately. That difficult moment changed how I work. Now I definitely verify every single figure with a checklist before sharing it. Taking ownership turned a stressful problem into a great habit that still helps me today."
+        }
+      ],
+      "IELTS Speaking": [
+        {
+          id: "ielts-1",
+          title: "Part 2 Cue Card: A Useful Skill You Learned",
+          duration: "~2 min",
+          focus: "enjoy, important, challenge, consistent, amazing, proud",
+          script: "Today I would like to describe a very important skill I learned recently: speaking clearly in front of a camera. At first, it was a huge challenge for me because I felt nervous whenever I saw the red recording light. Unfortunately, my voice sounded flat and I kept forgetting simple everyday words. To solve this problem, I started recording short one-minute videos every evening on simple daily topics. I watched each clip carefully, noticed where I needed more eye contact, and practised stressing key words naturally. After just three weeks of consistent practice, the improvement was amazing. Today, I genuinely enjoy expressing my thoughts in English, and I feel proud of how far I have come."
+        },
+        {
+          id: "ielts-2",
+          title: "Part 3 Discussion: Technology & Education",
+          duration: "~1.5 min",
+          focus: "believe, opportunity, difficult, solution, impact, definitely",
+          script: "I firmly believe that technology has created an amazing opportunity for students across India, especially those in smaller towns. Previously, it was quite difficult to find quality mentors or English speaking partners nearby. Today, a simple smartphone gives anyone access to free lessons, global lectures, and instant feedback. However, there is also a real problem: too many distractions can reduce deep focus. Therefore, the best solution is not to ban technology, but to use it with clear daily discipline. When used wisely, digital tools definitely create a positive, lasting impact on learning."
+        }
+      ],
+      "Presentations": [
+        {
+          id: "pres-1",
+          title: "Opening a Confident Stage or Zoom Presentation",
+          duration: "~1.5 min",
+          focus: "welcome, excited, key, problem, solution, great",
+          script: "Welcome everyone! I am really excited to have you here today. Before we look at any slides, let us ask one simple, important question: why do great ideas often fail to convince an audience? The key problem is rarely the idea itself—it is how we deliver it. When we rush our words or avoid eye contact, listeners lose interest within seconds. Today, I am going to walk you through a clear, practical solution in three easy steps. By the end of this short session, you will definitely know how to open strongly, pause with confidence, and leave a lasting impression."
+        },
+        {
+          id: "pres-2",
+          title: "Closing Strongly & Inviting Questions",
+          duration: "~1 min",
+          focus: "believe, consistent, wonderful, thank, happy",
+          script: "To summarise our key points today: clarity beats speed, steady eye contact builds instant trust, and small facial expressions bring your words to life. I truly believe that anyone can become a confident speaker with consistent daily practice. It has been a wonderful experience presenting to all of you. Thank you for your time and attention—I would now be very happy to answer any questions you may have!"
+        }
+      ],
+      "Slow Narrator Style": [
+        {
+          id: "narr-1",
+          title: "Languages & Culture of India (Slow Articulation)",
+          duration: "~1.5 min",
+          focus: "actually, important, proud, opportunity, wonderful, believe",
+          script: "India is a land of remarkable diversity. Hindi and English are widely used across the country, and India actually has twenty-two separate official languages. Besides Hindi and English, millions of people speak regional languages with great pride. Today, India is ranked among the largest English-speaking nations in the world. Learning clear, unhurried pronunciation gives students a wonderful opportunity to connect globally. When you slow down slightly, pause between phrases, and articulate every syllable clearly, your voice sounds calm, authoritative, and genuinely confident."
+        },
+        {
+          id: "narr-2",
+          title: "Clear Everyday Phrases (Word-by-Word Practice)",
+          duration: "~1.5 min",
+          focus: "hello, welcome, definitely, challenge, solution, thank",
+          script: "Hello, and welcome to your daily speaking practice. Speaking clearly does not require rushing through every sentence. In fact, slowing down is often the most important step toward sounding natural. Whenever you face a difficult word or a tricky pronunciation challenge, pause for half a second, open your mouth clearly, and stress the main syllable. With consistent daily listening and repetition, you will definitely hear a positive difference in your accent, rhythm, and facial expression. Thank you for practising with patience today."
+        }
+      ]
+    };
+
+    // ==================== 60 PRACTICE PROMPTS ====================
     const PROMPT_LIBRARY = {
       "IELTS Part 1": [
         "Tell me about the city or town where you grew up and what makes it special to you.",
@@ -718,16 +937,19 @@
         "Clear communication is not about speaking fast—it is about pausing with purpose and making steady eye contact.",
         "I am genuinely proud of how much my delivery has improved simply by watching myself back and fixing one habit at a time.",
         "Here is a quick sixty-second summary of my final-year engineering project and the real-world problem it addresses.",
-        "Welcome to my channel! Today we are testing a practical tool that helps you practise speaking on camera.",
+        "Welcome everyone! Today we are testing a practical tool that helps you practise speaking clearly on camera.",
         "Thank you for listening. Please share your feedback so I can keep making this even better."
       ]
     };
 
-    // ==================== APP STATE ====================
+    // ==================== STATE ====================
     const state = {
       view: "landing",
       goal: "Presentation",
       promptIdx: 0,
+      demoCategory: "Daily Conversation",
+      activeDemoId: "daily-1",
+      demoGender: "male",
       stream: null,
       faceLandmarker: null,
       mediaRecorder: null,
@@ -738,11 +960,14 @@
       videoUrl: null,
       isCalibrating: false,
       isRecording: false,
+      finalizedStop: false,
       baseline: { smile: 0, brow: 0, calibrated: false },
       recordStart: 0,
       lastDetectTime: 0,
       faceSamples: [],
       wordEvents: [],
+      interimWordsCount: 0,
+      speechFramesCount: 0,
       volumeSamples: [],
       pitchSamples: [],
       longPauses: 0,
@@ -751,13 +976,15 @@
       prepInterval: null,
       recInterval: null,
       demoTimer: null,
+      libDemoTimer: null,
+      customAudioUrl: null,
       chartInstance: null,
       selectedWordClean: ""
     };
 
     const $ = (id) => document.getElementById(id);
 
-    // ==================== UTILITIES ====================
+    // ==================== UTILITIES & INDIAN ENGLISH VOICES ====================
     function showToast(msg) {
       const el = $("toastBanner");
       el.textContent = msg;
@@ -766,22 +993,93 @@
       el._t = setTimeout(() => el.classList.add("hidden"), 3800);
     }
 
-    function loadHistory() {
-      try {
-        return JSON.parse(localStorage.getItem("speakcoach_history_v1") || "[]");
-      } catch (e) {
-        return [];
+    function pickIndianVoice(gender) {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const indian = voices.filter((v) => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name));
+      const pool = indian.length ? indian : voices.filter((v) => /^en/i.test(v.lang));
+      if (!pool.length) return null;
+
+      if (gender === "female") {
+        return (
+          pool.find((v) => /female|heera|neerja|veena|aditi|raveena|priya|samantha|zira/i.test(v.name)) ||
+          pool[pool.length > 1 ? 1 : 0]
+        );
       }
+      return (
+        pool.find((v) => /male|ravi|rishi|prabhat|madhur|daniel|david|alex/i.test(v.name)) ||
+        pool[0]
+      );
+    }
+
+    function populateVoiceDropdown() {
+      const sel = $("libVoiceSelect");
+      if (!sel || !("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const indian = voices.filter((v) => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name));
+      const eng = voices.filter((v) => /^en/i.test(v.lang) && !indian.includes(v));
+      const ordered = [...indian, ...eng];
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">Auto (Best Indian ${state.demoGender === "female" ? "Female" : "Male"})</option>`;
+      ordered.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    function createIndianUtterance(text, gender, rate) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-IN";
+      u.rate = rate;
+      u.pitch = gender === "female" ? 1.08 : 0.85;
+      const sel = $("libVoiceSelect");
+      const chosenName = sel ? sel.value : "";
+      if (chosenName && "speechSynthesis" in window) {
+        const match = (window.speechSynthesis.getVoices() || []).find((v) => v.name === chosenName);
+        if (match) { u.voice = match; return u; }
+      }
+      const v = pickIndianVoice(gender);
+      if (v) u.voice = v;
+      return u;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => populateVoiceDropdown();
+    }
+
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem("speakcoach_history_v1") || "[]"); }
+      catch (e) { return []; }
     }
 
     function saveHistory(list) {
-      try {
-        localStorage.setItem("speakcoach_history_v1", JSON.stringify(list.slice(0, 50)));
-      } catch (e) {
-        showToast("Could not save session to local storage.");
-      }
+      try { localStorage.setItem("speakcoach_history_v1", JSON.stringify(list.slice(0, 50))); }
+      catch (e) { showToast("Could not save session to local storage."); }
     }
 
+    // ==================== DARK MODE (FIXED + PERSISTED) ====================
+    function applyDarkMode(enabled) {
+      document.body.classList.toggle("dark-mode", enabled);
+      const icon = $("darkIcon");
+      if (icon) {
+        icon.setAttribute("data-lucide", enabled ? "sun" : "moon");
+        if (window.lucide) window.lucide.createIcons();
+      }
+      try { localStorage.setItem("speakcoach_dark", enabled ? "1" : "0"); } catch (e) {}
+    }
+
+    $("btnDarkToggle").addEventListener("click", () => {
+      applyDarkMode(!document.body.classList.contains("dark-mode"));
+    });
+
+    try {
+      if (localStorage.getItem("speakcoach_dark") === "1") applyDarkMode(true);
+    } catch (e) {}
+
+    // ==================== CLEANUP & NAVIGATION ====================
     function stopCameraAndAudio() {
       state.isRecording = false;
       state.isCalibrating = false;
@@ -815,10 +1113,13 @@
     function switchView(target) {
       if (state.view === "practice" && target !== "practice") {
         stopCameraAndAudio();
-        stopDemo();
+        stopPracticeDemo();
+      }
+      if (state.view === "demos" && target !== "demos") {
+        stopLibDemo();
       }
       state.view = target;
-      ["landing", "practice", "results", "progress"].forEach((v) => {
+      ["landing", "demos", "practice", "results", "progress"].forEach((v) => {
         $("view-" + v).classList.toggle("hidden", v !== target);
       });
       document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -830,27 +1131,417 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // ==================== NAVIGATION & DARK MODE ====================
     $("navLogo").addEventListener("click", () => switchView("landing"));
     $("heroStartBtn").addEventListener("click", () => switchView("practice"));
+    $("heroDemosBtn").addEventListener("click", () => switchView("demos"));
     $("heroProgressBtn").addEventListener("click", () => switchView("progress"));
     $("btnViewProgressFromResults").addEventListener("click", () => switchView("progress"));
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.addEventListener("click", () => switchView(b.dataset.nav));
     });
-    $("btnDarkToggle").addEventListener("click", () => {
-      document.body.classList.toggle("dark-mode");
+
+    // ==================== INDIAN ENGLISH ANIMATED DEMO LIBRARY ====================
+    function updateAvatarGenderAppearance() {
+      const isFemale = state.demoGender === "female";
+      $("avHairMale").classList.toggle("hidden", isFemale);
+      $("avHairFemaleBack").classList.toggle("hidden", !isFemale);
+      $("avHairFemaleFront").classList.toggle("hidden", !isFemale);
+      $("avBindi").classList.toggle("hidden", !isFemale);
+      $("avOutfit").setAttribute("fill", isFemale ? "#be185d" : "#1e40af");
+
+      $("btnVoiceMale").className = !isFemale
+        ? "rounded-lg bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white"
+        : "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700";
+      $("btnVoiceFemale").className = isFemale
+        ? "rounded-lg bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white"
+        : "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700";
+    }
+
+    function setLibAvatarPose(mood, openMouth) {
+      $("demoAvatarWrap").classList.remove("avatar-nod");
+      const bL = $("avBrowL"), bR = $("avBrowR"), m = $("avMouth"), cL = $("avCheekL"), cR = $("avCheekR");
+      if (mood === "enthusiastic") {
+        bL.setAttribute("d", "M 58 62 Q 70 54 80 62");
+        bR.setAttribute("d", "M 100 62 Q 110 54 122 62");
+        m.setAttribute("d", openMouth ? "M 68 106 Q 90 128 112 106" : "M 68 106 Q 90 122 112 106");
+        cL.setAttribute("fill-opacity", "0.4");
+        cR.setAttribute("fill-opacity", "0.4");
+      } else if (mood === "emphatic") {
+        bL.setAttribute("d", "M 59 60 Q 70 53 80 61");
+        bR.setAttribute("d", "M 100 61 Q 110 53 121 60");
+        m.setAttribute("d", openMouth ? "M 73 109 Q 90 120 107 109" : "M 73 110 Q 90 114 107 110");
+        cL.setAttribute("fill-opacity", "0.2");
+        cR.setAttribute("fill-opacity", "0.2");
+        $("demoAvatarWrap").classList.add("avatar-nod");
+      } else if (mood === "empathetic") {
+        bL.setAttribute("d", "M 59 71 Q 70 65 81 62");
+        bR.setAttribute("d", "M 99 62 Q 110 65 121 71");
+        m.setAttribute("d", openMouth ? "M 74 114 Q 90 108 106 114" : "M 74 113 Q 90 110 106 113");
+        cL.setAttribute("fill-opacity", "0.1");
+        cR.setAttribute("fill-opacity", "0.1");
+      } else {
+        bL.setAttribute("d", "M 59 68 Q 70 63 80 68");
+        bR.setAttribute("d", "M 100 68 Q 110 63 121 68");
+        m.setAttribute("d", openMouth ? "M 72 109 Q 90 119 108 109" : "M 72 109 Q 90 114 108 109");
+        cL.setAttribute("fill-opacity", "0.2");
+        cR.setAttribute("fill-opacity", "0.2");
+      }
+    }
+
+    function getActiveDemoSession() {
+      const list = DEMO_LIBRARY[state.demoCategory] || [];
+      return list.find((s) => s.id === state.activeDemoId) || list[0];
+    }
+
+    const STUDIO_AUDIO_FILES = {
+      "daily-1:male":   "audio/" + "daily_1_male.mp3",
+      "daily-1:female": "audio/" + "daily_1_female.mp3",
+      "job-1:male":     "audio/" + "job_1_male.mp3",
+      "narr-1:female":  "audio/" + "narr_1_female.mp3"
+    };
+
+    function getStudioAudioPath() {
+      if (state.customAudioUrl) return state.customAudioUrl;
+      const key = `${state.activeDemoId}:${state.demoGender}`;
+      return STUDIO_AUDIO_FILES[key] || null;
+    }
+
+    function updateStudioBadge() {
+      const badge = $("studioAudioBadge");
+      if (!badge) return;
+      if (state.customAudioUrl) {
+        badge.textContent = "Custom MP3 Loaded";
+      } else if (getStudioAudioPath()) {
+        badge.textContent = "Studio Indian MP3 Included";
+      } else {
+        badge.textContent = "Browser Voice Mode";
+      }
+    }
+
+    $("customDemoAudioInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (state.customAudioUrl) URL.revokeObjectURL(state.customAudioUrl);
+      state.customAudioUrl = URL.createObjectURL(file);
+      updateStudioBadge();
+      showToast(`Loaded studio audio: ${file.name}`);
     });
 
-    // Contact form (Web3Forms ready — no raw email in UI)
-    $("contactForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      $("contactStatus").textContent = "Message captured! In production, set NEXT_PUBLIC_WEB3FORMS_KEY to deliver directly to your inbox.";
-      showToast("Thanks for reaching out!");
-      e.target.reset();
+    function stopLibDemo() {
+      clearInterval(state.libDemoTimer);
+      clearTimeout(state.libDemoTimer);
+      state.libDemoTimer = null;
+      const a = $("studioAudioEl");
+      if (a) { a.pause(); a.currentTime = 0; a.ontimeupdate = null; a.onended = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      $("btnLibStop").classList.add("hidden");
+      $("btnLibPlay").disabled = false;
+      setLibAvatarPose("neutral", false);
+    }
+
+    function renderDemoLibrary() {
+      // Category tabs
+      const tabs = $("demoCategoryTabs");
+      tabs.innerHTML = "";
+      Object.keys(DEMO_LIBRARY).forEach((cat) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const active = state.demoCategory === cat;
+        b.className = active
+          ? "rounded-xl bg-blue-800 px-3.5 py-2 text-xs font-semibold text-white"
+          : "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50";
+        b.textContent = cat;
+        b.addEventListener("click", () => {
+          stopLibDemo();
+          state.demoCategory = cat;
+          state.activeDemoId = DEMO_LIBRARY[cat][0].id;
+          renderDemoLibrary();
+        });
+        tabs.appendChild(b);
+      });
+
+      // Clip list
+      const listEl = $("demoSessionList");
+      listEl.innerHTML = "";
+      DEMO_LIBRARY[state.demoCategory].forEach((clip) => {
+        const active = clip.id === state.activeDemoId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `w-full rounded-xl border p-3.5 text-left transition ${
+          active
+            ? "border-blue-800 bg-blue-50"
+            : "border-slate-200 bg-slate-50 hover:bg-slate-100"
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-sm">${clip.title}</span>
+            <span class="text-xs text-slate-500">${clip.duration}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-600">Key words: ${clip.focus}</p>
+        `;
+        btn.addEventListener("click", () => {
+          stopLibDemo();
+          state.activeDemoId = clip.id;
+          renderDemoLibrary();
+        });
+        listEl.appendChild(btn);
+      });
+
+      // Active stage text
+      const clip = getActiveDemoSession();
+      $("activeDemoCat").textContent = state.demoCategory;
+      $("activeDemoTitle").textContent = clip.title;
+      $("activeDemoDuration").textContent = clip.duration;
+
+      const kBox = $("libKaraokeBox");
+      kBox.innerHTML = "";
+      clip.script.split(/\s+/).forEach((w) => {
+        const sp = document.createElement("button");
+        sp.type = "button";
+        sp.textContent = w;
+        const clean = w.toLowerCase().replace(/[^a-z']/g, "");
+        sp.className = KEYWORD_COACHING[clean]
+          ? "rounded px-1.5 py-0.5 font-semibold text-blue-900 underline decoration-blue-300 hover:bg-blue-100 cursor-pointer"
+          : "rounded px-1.5 py-0.5 text-slate-600 hover:bg-slate-200 cursor-pointer";
+        sp.addEventListener("click", () => {
+          stopLibDemo();
+          const kw = KEYWORD_COACHING[clean];
+          const mood = kw ? kw.mood : "neutral";
+          const mt = MOOD_TARGETS[mood];
+          $("libMoodBadge").textContent = `"${w}" · ${mt.label}`;
+          $("libSmileBadge").textContent = `Smile: ${mt.smile.min}–${mt.smile.max}%`;
+          $("libBrowBadge").textContent = `Eyebrow: ${mt.brow.min}–${mt.brow.max}%`;
+          $("libStressBadge").textContent = kw ? `Stress: ${kw.stress}` : `Word: ${w.toUpperCase()}`;
+          $("libLiveTip").textContent = kw ? kw.tip : "Speak slowly and clearly with relaxed eye contact.";
+          setLibAvatarPose(mood, true);
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const slowRate = Math.min(0.75, Number($("libRateSelect").value) || 0.75);
+            window.speechSynthesis.speak(createIndianUtterance(clean || w, state.demoGender, slowRate));
+          }
+        });
+        kBox.appendChild(sp);
+      });
+      updateAvatarGenderAppearance();
+      updateStudioBadge();
+    }
+
+    $("btnVoiceMale").addEventListener("click", () => {
+      state.demoGender = "male";
+      updateAvatarGenderAppearance();
+      populateVoiceDropdown();
+      updateStudioBadge();
+    });
+    $("btnVoiceFemale").addEventListener("click", () => {
+      state.demoGender = "female";
+      updateAvatarGenderAppearance();
+      populateVoiceDropdown();
+      updateStudioBadge();
+    });
+    $("btnLibStop").addEventListener("click", stopLibDemo);
+
+    $("btnLibPlay").addEventListener("click", () => {
+      const clip = getActiveDemoSession();
+      if (!clip) return;
+      stopLibDemo();
+
+      const words = clip.script.split(/\s+/);
+      const spans = Array.from($("libKaraokeBox").children);
+      const rate = Number($("libRateSelect").value) || 0.95;
+
+      $("btnLibPlay").disabled = true;
+      $("btnLibStop").classList.remove("hidden");
+
+      const highlightAt = (idx) => {
+        if (idx < 0 || idx >= words.length) return;
+        spans.forEach((el, i) => {
+          if (i === idx) {
+            el.className = "rounded bg-blue-800 px-1.5 py-0.5 font-bold text-white";
+            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          } else {
+            const c = words[i].toLowerCase().replace(/[^a-z']/g, "");
+            el.className = KEYWORD_COACHING[c]
+              ? "rounded px-1 py-0.5 font-semibold text-blue-900 underline decoration-blue-300"
+              : "rounded px-1 py-0.5 text-slate-600";
+          }
+        });
+
+        const clean = words[idx].toLowerCase().replace(/[^a-z']/g, "");
+        const kw = KEYWORD_COACHING[clean];
+        const mood = kw ? kw.mood : "neutral";
+        const mt = MOOD_TARGETS[mood];
+
+        $("libMoodBadge").textContent = `"${words[idx]}" · ${mt.label}`;
+        $("libSmileBadge").textContent = `Smile: ${mt.smile.min}–${mt.smile.max}%`;
+        $("libBrowBadge").textContent = `Eyebrow: ${mt.brow.min}–${mt.brow.max}%`;
+        $("libStressBadge").textContent = kw ? `Stress: ${kw.stress}` : "Eye contact: Direct";
+        $("libLiveTip").textContent = kw ? kw.tip : "Speak clearly at a steady pace with relaxed eye contact.";
+        setLibAvatarPose(mood, idx % 2 === 0);
+      };
+
+      let boundaryFired = false;
+      const charStarts = [];
+      let pos = 0;
+      words.forEach((w) => { charStarts.push(pos); pos += w.length + 1; });
+
+      highlightAt(0);
+
+      const studioSrc = getStudioAudioPath();
+      const audioEl = $("studioAudioEl");
+
+      const runTtsFallback = () => {
+        const usePhrasePauses = $("togglePhrasePauses") && $("togglePhrasePauses").checked;
+        if (usePhrasePauses && "speechSynthesis" in window) {
+          const phrases = clip.script.match(/[^.,!?;]+[.,!?;]*/g) || [clip.script];
+          let wordOffset = 0;
+          let pIdx = 0;
+          const playNextPhrase = () => {
+            if ($("btnLibStop").classList.contains("hidden") || pIdx >= phrases.length) { stopLibDemo(); return; }
+            const phrase = phrases[pIdx].trim();
+            const pWords = phrase.split(/\s+/).filter(Boolean);
+            const startIdx = wordOffset;
+            wordOffset += pWords.length;
+            pIdx++;
+            let localWord = 0;
+            highlightAt(startIdx);
+            clearInterval(state.libDemoTimer);
+            state.libDemoTimer = setInterval(() => {
+              localWord++;
+              if (localWord < pWords.length) highlightAt(startIdx + localWord);
+            }, Math.round(430 / rate));
+            const u = createIndianUtterance(phrase, state.demoGender, rate);
+            u.onend = () => {
+              clearInterval(state.libDemoTimer);
+              if (!$("btnLibStop").classList.contains("hidden")) state.libDemoTimer = setTimeout(playNextPhrase, 420);
+            };
+            u.onerror = () => { clearInterval(state.libDemoTimer); stopLibDemo(); };
+            window.speechSynthesis.speak(u);
+          };
+          playNextPhrase();
+        } else if ("speechSynthesis" in window) {
+          const utter = createIndianUtterance(clip.script, state.demoGender, rate);
+          utter.onboundary = (e) => {
+            boundaryFired = true;
+            let idx = 0;
+            for (let i = 0; i < charStarts.length; i++) if (charStarts[i] <= e.charIndex) idx = i;
+            highlightAt(idx);
+          };
+          utter.onend = () => stopLibDemo();
+          window.speechSynthesis.speak(utter);
+          setTimeout(() => {
+            if (!boundaryFired && !$("btnLibStop").classList.contains("hidden")) {
+              let i = 1;
+              state.libDemoTimer = setInterval(() => {
+                if (i >= words.length) { stopLibDemo(); return; }
+                highlightAt(i++);
+              }, Math.round(410 / rate));
+            }
+          }, 420);
+        }
+      };
+
+      if (studioSrc && audioEl) {
+        audioEl.src = studioSrc;
+        audioEl.playbackRate = Math.min(1.25, Math.max(0.6, rate <= 0.8 ? 0.92 : rate));
+        audioEl.ontimeupdate = () => {
+          if (audioEl.duration && !isNaN(audioEl.duration)) {
+            const pct = audioEl.currentTime / audioEl.duration;
+            const idx = Math.min(words.length - 1, Math.floor(pct * words.length));
+            highlightAt(idx);
+          }
+        };
+        audioEl.onended = () => stopLibDemo();
+        audioEl.play().catch(() => {
+          showToast("Studio audio file not found in this preview—using browser voice fallback.");
+          runTtsFallback();
+        });
+        return;
+      }
+
+      runTtsFallback();
+      return;
+      if (false) {
+        // Phrase-by-phrase slow narrator cadence (pauses cleanly after commas/periods)
+        const phrases = clip.script.match(/[^.,!?;]+[.,!?;]*/g) || [clip.script];
+        let wordOffset = 0;
+        let pIdx = 0;
+
+        const playNextPhrase = () => {
+          if ($("btnLibStop").classList.contains("hidden") || pIdx >= phrases.length) {
+            stopLibDemo();
+            return;
+          }
+          const phrase = phrases[pIdx].trim();
+          const pWords = phrase.split(/\s+/).filter(Boolean);
+          const startIdx = wordOffset;
+          wordOffset += pWords.length;
+          pIdx++;
+
+          let localWord = 0;
+          highlightAt(startIdx);
+          clearInterval(state.libDemoTimer);
+          const stepMs = Math.round(430 / rate);
+          state.libDemoTimer = setInterval(() => {
+            localWord++;
+            if (localWord < pWords.length) highlightAt(startIdx + localWord);
+          }, stepMs);
+
+          const u = createIndianUtterance(phrase, state.demoGender, rate);
+          u.onend = () => {
+            clearInterval(state.libDemoTimer);
+            if (!$("btnLibStop").classList.contains("hidden")) {
+              state.libDemoTimer = setTimeout(playNextPhrase, 420);
+            }
+          };
+          u.onerror = () => {
+            clearInterval(state.libDemoTimer);
+            stopLibDemo();
+          };
+          window.speechSynthesis.speak(u);
+        };
+
+        playNextPhrase();
+      } else {
+        if ("speechSynthesis" in window) {
+          const utter = createIndianUtterance(clip.script, state.demoGender, rate);
+          utter.onboundary = (e) => {
+            boundaryFired = true;
+            let idx = 0;
+            for (let i = 0; i < charStarts.length; i++) {
+              if (charStarts[i] <= e.charIndex) idx = i;
+            }
+            highlightAt(idx);
+          };
+          utter.onend = () => stopLibDemo();
+          window.speechSynthesis.speak(utter);
+        }
+
+        setTimeout(() => {
+          if (!boundaryFired && !$("btnLibStop").classList.contains("hidden")) {
+            let i = 1;
+            state.libDemoTimer = setInterval(() => {
+              if (i >= words.length) { stopLibDemo(); return; }
+              highlightAt(i++);
+            }, Math.round(410 / rate));
+          }
+        }, 420);
+      }
     });
 
-    // ==================== PRACTICE STEP 1: GOALS & PROMPTS ====================
+    $("btnPracticeThisDemo").addEventListener("click", () => {
+      const clip = getActiveDemoSession();
+      stopLibDemo();
+      state.goal = "Free Script";
+      renderGoals();
+      renderPromptOptions();
+      $("scriptTextarea").value = clip.script;
+      $("toggleScriptMode").checked = true;
+      updateTeleprompter();
+      switchView("practice");
+      showToast("Demo script loaded into Practice Room!");
+    });
+
+    // ==================== PRACTICE STEP 1 ====================
     function renderGoals() {
       const grid = $("goalGrid");
       grid.innerHTML = "";
@@ -859,9 +1550,7 @@
         btn.type = "button";
         const active = state.goal === goal;
         btn.className = `rounded-xl border px-3 py-2 text-left text-sm font-semibold transition ${
-          active
-            ? "border-blue-800 bg-blue-50 text-blue-900"
-            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          active ? "border-blue-800 bg-blue-50 text-blue-900" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
         }`;
         btn.textContent = goal;
         btn.addEventListener("click", () => {
@@ -902,7 +1591,7 @@
       renderPromptOptions();
     });
 
-    $("scriptTextarea").addEventListener("input", updateTeleprompter);
+    $("scriptTextarea").addEventListener("input", () => updateTeleprompter(-1));
 
     function updateTeleprompter(highlightIdx = -1) {
       const text = $("scriptTextarea").value.trim();
@@ -912,9 +1601,7 @@
       words.forEach((w, idx) => {
         const sp = document.createElement("span");
         sp.textContent = w + " ";
-        if (idx === highlightIdx) {
-          sp.className = "rounded bg-blue-800 px-1 text-white";
-        }
+        if (idx === highlightIdx) sp.className = "rounded bg-blue-800 px-1 text-white";
         body.appendChild(sp);
       });
     }
@@ -925,9 +1612,7 @@
       $("prepTimerText").textContent = "01:00";
       state.prepInterval = setInterval(() => {
         secs--;
-        const m = String(Math.floor(secs / 60)).padStart(2, "0");
-        const s = String(secs % 60).padStart(2, "0");
-        $("prepTimerText").textContent = `${m}:${s}`;
+        $("prepTimerText").textContent = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
         if (secs <= 0) {
           clearInterval(state.prepInterval);
           showToast("1-minute prep finished! Click Continue to Camera.");
@@ -935,8 +1620,8 @@
       }, 1000);
     });
 
-    // ==================== GUIDED DEMO PLAYER (onboundary + Android 400ms timer fallback) ====================
-    function stopDemo() {
+    // Quick Practice Demo (Indian Male / Female)
+    function stopPracticeDemo() {
       clearInterval(state.demoTimer);
       clearTimeout(state.demoTimer);
       state.demoTimer = null;
@@ -945,11 +1630,11 @@
       $("btnPlayDemo").disabled = false;
     }
 
-    $("btnStopDemo").addEventListener("click", stopDemo);
+    $("btnStopDemo").addEventListener("click", stopPracticeDemo);
     $("btnPlayDemo").addEventListener("click", () => {
       const text = $("scriptTextarea").value.trim();
       if (!text) return;
-      stopDemo();
+      stopPracticeDemo();
 
       const words = text.split(/\s+/);
       const box = $("demoWordsBox");
@@ -984,18 +1669,17 @@
         $("demoTargetEye").textContent = "Eye contact: Direct";
       };
 
-      const rate = Number($("demoRateSelect").value) || 1;
+      const rate = Number($("demoRateSelect").value) || 0.95;
+      const gender = $("practiceDemoGender").value || "male";
       let boundaryFired = false;
-      let charStarts = [];
+      const charStarts = [];
       let pos = 0;
       words.forEach((w) => { charStarts.push(pos); pos += w.length + 1; });
 
       highlightWord(0);
 
       if ("speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "en-US";
-        utter.rate = rate;
+        const utter = createIndianUtterance(text, gender, rate);
         utter.onboundary = (e) => {
           boundaryFired = true;
           let idx = 0;
@@ -1004,18 +1688,17 @@
           }
           highlightWord(idx);
         };
-        utter.onend = () => stopDemo();
+        utter.onend = () => stopPracticeDemo();
         window.speechSynthesis.speak(utter);
       }
 
-      // Automatic Android Chrome fallback if onboundary doesn't fire within 400ms
       setTimeout(() => {
         if (!boundaryFired && !$("btnStopDemo").classList.contains("hidden")) {
           let i = 1;
           state.demoTimer = setInterval(() => {
-            if (i >= words.length) { stopDemo(); return; }
+            if (i >= words.length) { stopPracticeDemo(); return; }
             highlightWord(i++);
-          }, Math.round(380 / rate));
+          }, Math.round(390 / rate));
         }
       }, 420);
     });
@@ -1033,7 +1716,7 @@
     }
 
     $("btnGoStep2").addEventListener("click", () => {
-      stopDemo();
+      stopPracticeDemo();
       $("practiceStep1").classList.add("hidden");
       $("practiceStage").classList.remove("hidden");
       $("teleprompterCard").classList.toggle("hidden", !$("toggleScriptMode").checked);
@@ -1055,7 +1738,7 @@
       $("btnToggleTeleprompter").textContent = hidden ? "Show" : "Hide";
     });
 
-    // ==================== STEP 2: HD CAMERA + LAZY MEDIAPIPE (GPU -> CPU) ====================
+    // ==================== STEP 2: HD CAMERA + LAZY MEDIAPIPE ====================
     $("btnTurnOnCamera").addEventListener("click", async () => {
       $("cameraErrorBox").classList.add("hidden");
       $("modelProgressWrap").classList.remove("hidden");
@@ -1074,7 +1757,6 @@
         $("camStatusLabel").textContent = "HD Camera on · Loading AI...";
         $("camStatusDot").className = "h-2 w-2 rounded-full bg-amber-400";
 
-        // Setup Web Audio AnalyserNode
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         state.audioCtx = new AudioCtx();
         const src = state.audioCtx.createMediaStreamSource(state.stream);
@@ -1083,7 +1765,7 @@
         src.connect(state.analyser);
       } catch (err) {
         $("cameraErrorBox").classList.remove("hidden");
-        $("cameraErrorBox").innerHTML = `<strong>Permission needed:</strong> ${err.message}. Click the lock/camera icon in your browser address bar, allow Camera & Microphone, then click <em>Turn on camera</em> again.`;
+        $("cameraErrorBox").innerHTML = `<strong>Permission needed:</strong> ${err.message}. Allow Camera & Microphone in your browser address bar, then click <em>Turn on camera</em> again.`;
         $("modelProgressWrap").classList.add("hidden");
         return;
       }
@@ -1113,7 +1795,7 @@
                 runningMode: "VIDEO",
                 numFaces: 1
               }),
-              new Promise((_, rej) => setTimeout(() => rej(new Error("GPU timeout")), 6000))
+              new Promise((_, rej) => setTimeout(() => rej(new Error("GPU timeout")), 5500))
             ]);
           } catch (gpuErr) {
             state.faceLandmarker = await mp.FaceLandmarker.createFromOptions(vision, {
@@ -1126,7 +1808,7 @@
           }
         } catch (err) {
           $("practiceLiveStatus").textContent = "Face model failed to load: " + err.message;
-          showToast("Could not load MediaPipe face model. Check internet connection.");
+          showToast("Could not load face model. Check internet connection.");
           return;
         }
       }
@@ -1134,7 +1816,7 @@
       $("modelProgressText").textContent = "Face tracker ready";
       $("modelProgressPct").textContent = "100%";
       $("modelProgressBar").style.width = "100%";
-      setTimeout(() => $("modelProgressWrap").classList.add("hidden"), 800);
+      setTimeout(() => $("modelProgressWrap").classList.add("hidden"), 700);
 
       $("camStatusLabel").textContent = "HD Camera & AI Ready";
       $("camStatusDot").className = "h-2 w-2 rounded-full bg-emerald-400";
@@ -1145,7 +1827,7 @@
       requestAnimationFrame(detectionLoop);
     });
 
-    // ==================== FACE + VOICE DETECTION (~12 FPS, pauses when hidden) ====================
+    // ==================== FACE + VOICE LOOP ====================
     function computeYawPitchFromMatrix(mat) {
       if (!mat || !mat.data || mat.data.length < 16) return { yaw: 0, pitch: 0 };
       const m = mat.data;
@@ -1198,8 +1880,7 @@
                 scores.eyeLookInLeft || 0, scores.eyeLookInRight || 0,
                 scores.eyeLookOutLeft || 0, scores.eyeLookOutRight || 0
               );
-              const mat = res.facialTransformationMatrixes?.[0];
-              const { yaw, pitch } = computeYawPitchFromMatrix(mat);
+              const { yaw, pitch } = computeYawPitchFromMatrix(res.facialTransformationMatrixes?.[0]);
               const eyeContact = lookAway < 0.42 && Math.abs(yaw) <= 15 && Math.abs(pitch) <= 15;
 
               if (state.isCalibrating) {
@@ -1215,20 +1896,12 @@
               $("liveEyeVal").textContent = eyeContact ? "Good" : "Look at lens";
 
               if (state.isRecording) {
-                state.faceSamples.push({
-                  t: (now - state.recordStart) / 1000,
-                  smile: relSmile,
-                  brow: relBrow,
-                  eyeContact
-                });
+                state.faceSamples.push({ t: (now - state.recordStart) / 1000, smile: relSmile, brow: relBrow, eyeContact });
               }
             }
-          } catch (e) {
-            console.warn("Detection frame error:", e);
-          }
+          } catch (e) { console.warn(e); }
         }
 
-        // Voice RMS, >2s pause detection, and pitch variety
         if (state.analyser && state.isRecording) {
           const buf = new Float32Array(state.analyser.fftSize);
           state.analyser.getFloatTimeDomainData(buf);
@@ -1242,6 +1915,7 @@
           if (rms < 0.012) {
             if (!state.silenceStart) state.silenceStart = now;
           } else {
+            state.speechFramesCount++;
             if (state.silenceStart && now - state.silenceStart >= 2000) state.longPauses++;
             state.silenceStart = null;
             const hz = estimatePitchHz(buf, state.audioCtx.sampleRate);
@@ -1252,7 +1926,7 @@
       requestAnimationFrame(detectionLoop);
     }
 
-    // ==================== STEP 3: 3-SECOND CALIBRATION ====================
+    // ==================== STEP 3: CALIBRATION ====================
     $("btnCalibrate").addEventListener("click", () => {
       calSmileBuf = [];
       calBrowBuf = [];
@@ -1273,7 +1947,7 @@
 
           if (calSmileBuf.length < 3) {
             $("btnCalibrate").disabled = false;
-            showToast("No face detected during calibration. Please centre your face and retry.");
+            showToast("No face detected during calibration. Centre your face and retry.");
             return;
           }
           state.baseline.smile = calSmileBuf.reduce((a, b) => a + b, 0) / calSmileBuf.length;
@@ -1291,78 +1965,121 @@
       }, 1000);
     });
 
-    // ==================== STEP 4: RECORDING + WEB SPEECH ====================
+    // ==================== STEP 4: FIXED WPM + BULLETPROOF RECORDING & STOP ====================
+    function computeLiveWpm(elapsedSec) {
+      if (elapsedSec < 1.5) return 0;
+      const totalWords = state.wordEvents.length + state.interimWordsCount;
+      if (totalWords > 0) return Math.round((totalWords / elapsedSec) * 60);
+      // Audio-activity fallback WPM if browser SpeechRecognition hasn't emitted words yet
+      const activeSecs = state.speechFramesCount * 0.083;
+      if (activeSecs > 0.5) return Math.min(185, Math.round((activeSecs * 2.25 / elapsedSec) * 60));
+      return 0;
+    }
+
     $("btnStartRec").addEventListener("click", () => {
       state.recordedChunks = [];
       state.faceSamples = [];
       state.wordEvents = [];
+      state.interimWordsCount = 0;
+      state.speechFramesCount = 0;
       state.volumeSamples = [];
       state.pitchSamples = [];
       state.longPauses = 0;
       state.silenceStart = null;
+      state.finalizedStop = false;
       $("liveSpeechWarning").classList.add("hidden");
+      $("livePaceVal").textContent = "0 WPM";
 
-      const mimeCandidates = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
-      const supportedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
-      state.mediaRecorder = new MediaRecorder(state.stream, supportedMime ? { mimeType: supportedMime } : {});
-      state.mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) state.recordedChunks.push(e.data);
-      };
-      state.mediaRecorder.onstop = () => finalizeAndAnalyse();
+      try {
+        const mimeCandidates = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+        const supportedMime = typeof MediaRecorder !== "undefined"
+          ? mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m))
+          : null;
+        state.mediaRecorder = new MediaRecorder(state.stream, supportedMime ? { mimeType: supportedMime } : {});
+        state.mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
+        };
+        state.mediaRecorder.onstop = () => {
+          if (!state.finalizedStop) {
+            state.finalizedStop = true;
+            finalizeAndAnalyse();
+          }
+        };
+        state.mediaRecorder.start(500);
+      } catch (err) {
+        console.warn("MediaRecorder start warning:", err);
+        state.mediaRecorder = null;
+      }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
-        state.recognition = new SpeechRec();
-        state.recognition.continuous = true;
-        state.recognition.interimResults = true;
-        state.recognition.lang = "en-US";
+        const startRecognitionInstance = () => {
+          const rec = new SpeechRec();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.lang = "en-IN";
 
-        let seenCount = 0;
-        state.recognition.onresult = (event) => {
-          let fullTranscript = "";
-          for (let i = 0; i < event.results.length; i++) {
-            fullTranscript += event.results[i][0].transcript + " ";
-          }
-          const tokens = fullTranscript.trim().split(/\s+/).filter(Boolean);
-          const elapsed = (performance.now() - state.recordStart) / 1000;
-          while (seenCount < tokens.length) {
-            const raw = tokens[seenCount];
-            const clean = raw.toLowerCase().replace(/[^a-z']/g, "");
-            if (clean) {
-              state.wordEvents.push({ word: raw, clean, t: Math.max(0, elapsed - 0.15) });
+          let sessionFinalIdx = 0;
+          rec.onresult = (event) => {
+            const elapsed = (performance.now() - state.recordStart) / 1000;
+            let interimCount = 0;
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const transcript = event.results[i][0].transcript.trim();
+              const tokens = transcript ? transcript.split(/\s+/) : [];
+              if (event.results[i].isFinal && i >= sessionFinalIdx) {
+                sessionFinalIdx = i + 1;
+                const chunkStart = Math.max(0, elapsed - tokens.length * 0.38);
+                const step = (elapsed - chunkStart) / Math.max(tokens.length, 1);
+                tokens.forEach((raw, idx) => {
+                  const clean = raw.toLowerCase().replace(/[^a-z']/g, "");
+                  if (clean) {
+                    state.wordEvents.push({ word: raw, clean, t: Math.max(0, chunkStart + idx * step) });
+                  }
+                });
+              } else if (!event.results[i].isFinal) {
+                interimCount += tokens.length;
+              }
             }
-            seenCount++;
-          }
-          if (elapsed > 2) {
-            const wpm = Math.round((state.wordEvents.length / elapsed) * 60);
-            $("livePaceVal").textContent = `${wpm} WPM`;
-          }
-          if ($("toggleScriptMode").checked) updateTeleprompter(Math.min(seenCount, 999));
+            state.interimWordsCount = interimCount;
+            $("livePaceVal").textContent = `${computeLiveWpm(elapsed)} WPM`;
+            if ($("toggleScriptMode").checked) {
+              updateTeleprompter(state.wordEvents.length + interimCount);
+            }
+          };
+
+          rec.onerror = (e) => {
+            if (e.error !== "no-speech") {
+              $("liveSpeechWarning").classList.remove("hidden");
+              $("liveSpeechWarning").textContent = `Speech notice (${e.error}): face & voice recording continues cleanly.`;
+            }
+          };
+
+          rec.onend = () => {
+            if (state.isRecording) {
+              setTimeout(() => {
+                if (state.isRecording) {
+                  state.recognition = startRecognitionInstance();
+                  try { state.recognition.start(); } catch (err) { console.warn(err); }
+                }
+              }, 120);
+            }
+          };
+          return rec;
         };
 
-        state.recognition.onerror = (e) => {
-          $("liveSpeechWarning").classList.remove("hidden");
-          $("liveSpeechWarning").textContent = `Speech notice (${e.error}): recording continues cleanly.`;
-        };
-
-        state.recognition.onend = () => {
-          if (state.isRecording) {
-            try { state.recognition.start(); } catch (e) { console.warn(e); }
-          }
-        };
-
+        state.recognition = startRecognitionInstance();
         try { state.recognition.start(); } catch (e) { console.warn(e); }
       } else {
         $("liveSpeechWarning").classList.remove("hidden");
-        $("liveSpeechWarning").textContent = "Live browser transcript isn't available in Safari/Firefox; face & voice metrics are still active.";
+        $("liveSpeechWarning").textContent = "Live browser transcript isn't available in Safari/Firefox; face, pace, & voice metrics are active.";
       }
 
       state.recordStart = performance.now();
       state.isRecording = true;
-      state.mediaRecorder.start();
 
       $("btnStartRec").classList.add("hidden");
       $("btnStopRec").classList.remove("hidden");
+      $("btnStopRec").disabled = false;
       $("recordTimerPill").classList.remove("hidden");
       $("camStatusLabel").textContent = "Recording";
       $("camStatusDot").className = "h-2 w-2 rounded-full bg-red-500 animate-pulse";
@@ -1372,9 +2089,8 @@
       $("recordTimerPill").textContent = "00:00";
       state.recInterval = setInterval(() => {
         recSecs++;
-        const m = String(Math.floor(recSecs / 60)).padStart(2, "0");
-        const s = String(recSecs % 60).padStart(2, "0");
-        $("recordTimerPill").textContent = `${m}:${s}`;
+        $("recordTimerPill").textContent = `${String(Math.floor(recSecs / 60)).padStart(2, "0")}:${String(recSecs % 60).padStart(2, "0")}`;
+        $("livePaceVal").textContent = `${computeLiveWpm(recSecs)} WPM`;
         if (state.goal === "IELTS Part 2" && recSecs >= 120) {
           stopRecordingFlow();
           showToast("2-minute IELTS Part 2 timer reached—analysing now.");
@@ -1388,15 +2104,36 @@
       clearInterval(state.recInterval);
       $("btnStopRec").disabled = true;
       $("practiceLiveStatus").textContent = "Finalising transcript & analysing...";
+
       if (state.recognition) {
         state.recognition.onend = null;
         try { state.recognition.stop(); } catch (e) { console.warn(e); }
       }
+
+      // Stop recorder after short wait for final words, with guaranteed fallback so it NEVER hangs
       setTimeout(() => {
-        if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
-          state.mediaRecorder.stop();
+        try {
+          if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+            state.mediaRecorder.stop();
+          } else if (!state.finalizedStop) {
+            state.finalizedStop = true;
+            finalizeAndAnalyse();
+          }
+        } catch (err) {
+          console.warn(err);
+          if (!state.finalizedStop) {
+            state.finalizedStop = true;
+            finalizeAndAnalyse();
+          }
         }
-      }, 800);
+      }, 650);
+
+      setTimeout(() => {
+        if (!state.finalizedStop) {
+          state.finalizedStop = true;
+          finalizeAndAnalyse();
+        }
+      }, 1800);
     }
 
     $("btnStopRec").addEventListener("click", stopRecordingFlow);
@@ -1419,18 +2156,16 @@
 
     function finalizeAndAnalyse() {
       const durationSec = Math.max(1, (performance.now() - state.recordStart) / 1000);
-      const mime = state.recordedChunks[0]?.type || "video/webm";
       if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
-      const blob = new Blob(state.recordedChunks, { type: mime });
-      state.videoUrl = URL.createObjectURL(blob);
+      if (state.recordedChunks.length) {
+        const mime = state.recordedChunks[0]?.type || "video/webm";
+        state.videoUrl = URL.createObjectURL(new Blob(state.recordedChunks, { type: mime }));
+      } else {
+        state.videoUrl = null;
+      }
 
-      // Evaluate words
-      let fillerCount = 0;
-      let keyWordTotal = 0;
-      let keyWordMatched = 0;
-
+      let fillerCount = 0, keyWordTotal = 0, keyWordMatched = 0;
       const analysedWords = state.wordEvents.map((w, idx) => {
-        const prev = state.wordEvents[idx - 1]?.clean || "";
         const next = state.wordEvents[idx + 1]?.clean || "";
         const isMultiFiller = (w.clean === "you" && next === "know") || (w.clean === "i" && next === "mean");
         const isSentenceSo = w.clean === "so" && (idx === 0 || /[.!?]$/.test(state.wordEvents[idx - 1]?.word || ""));
@@ -1450,7 +2185,7 @@
 
         if (isFiller) {
           status = "filler";
-          tip = "Try replacing this filler with a calm 0.5-second silent pause.";
+          tip = "Replace this filler with a calm 0.5-second silent pause.";
         } else if (kw) {
           keyWordTotal++;
           if (smileOk && browOk && face.eyeContact) {
@@ -1458,26 +2193,18 @@
             status = "good";
           } else {
             status = "improve";
-            if (face.smile < targetRange.smile.min) tip = `Add a bit more warmth/smile here (${targetRange.smile.min}–${targetRange.smile.max}%). ` + tip;
-            else if (face.smile > targetRange.smile.max) tip = `Tone down the smile slightly for a more composed look (${targetRange.smile.min}–${targetRange.smile.max}%). ` + tip;
-            else if (!face.eyeContact) tip = "Keep your eyes and head aimed at the camera lens on this word.";
+            if (face.smile < targetRange.smile.min) tip = `Add a bit more smile here (${targetRange.smile.min}–${targetRange.smile.max}%). ` + tip;
+            else if (face.smile > targetRange.smile.max) tip = `Keep your expression slightly calmer (${targetRange.smile.min}–${targetRange.smile.max}%). ` + tip;
+            else if (!face.eyeContact) tip = "Keep eyes and head aimed within ±15° of the camera lens.";
           }
         } else if (!face.eyeContact) {
           status = "improve";
           tip = "Eye contact or head angle drifted beyond ±15° on this word.";
         }
 
-        return {
-          ...w,
-          status,
-          face,
-          targetRange,
-          stress: kw ? kw.stress : w.word.toUpperCase(),
-          tip
-        };
+        return { ...w, status, face, targetRange, stress: kw ? kw.stress : w.word.toUpperCase(), tip };
       });
 
-      // Script accuracy word-level diff
       const scriptMode = $("toggleScriptMode").checked;
       let scriptAccuracy = null;
       let missedWords = [];
@@ -1492,7 +2219,9 @@
         scriptAccuracy = scriptTokens.length ? Math.round((hits / scriptTokens.length) * 100) : 100;
       }
 
-      const wpm = Math.round((analysedWords.length / durationSec) * 60);
+      const wpm = analysedWords.length
+        ? Math.round((analysedWords.length / durationSec) * 60)
+        : computeLiveWpm(durationSec);
       const fillersPerMin = Number(((fillerCount / durationSec) * 60).toFixed(1));
       const eyeContactPct = state.faceSamples.length
         ? Math.round((state.faceSamples.filter((f) => f.eyeContact).length / state.faceSamples.length) * 100)
@@ -1500,14 +2229,13 @@
       const exprMatchPct = keyWordTotal ? Math.round((keyWordMatched / keyWordTotal) * 100) : eyeContactPct;
       const pitchLabel = computePitchLabel(state.pitchSamples);
 
-      // Generate Top 3 fixes
       const fixes = [];
       if (wpm < 120) fixes.push(`Increase your pace from ${wpm} WPM toward 120–160 WPM for natural energy.`);
       else if (wpm > 160) fixes.push(`Slow down slightly from ${wpm} WPM into the 120–160 WPM clarity zone.`);
-      if (fillerCount > 0) fixes.push(`Cut filler words (${fillerCount} detected, ${fillersPerMin}/min) by pausing silently for half a second instead.`);
+      if (fillerCount > 0) fixes.push(`Cut filler words (${fillerCount} detected, ${fillersPerMin}/min) by pausing silently instead.`);
       if (eyeContactPct < 80) fixes.push(`Keep your eyes and head within ±15° of the lens more consistently (currently ${eyeContactPct}%).`);
       if (exprMatchPct < 75) fixes.push(`Match your facial expression to key emotional words (currently ${exprMatchPct}% match).`);
-      if (state.longPauses > 0) fixes.push(`Reduce long pauses over 2 seconds (${state.longPauses} detected) using quick mental bullet points.`);
+      if (state.longPauses > 0) fixes.push(`Reduce long pauses over 2 seconds (${state.longPauses} detected) using brief notes.`);
       while (fixes.length < 3) fixes.push(`Maintain your ${pitchLabel.toLowerCase()} vocal variety and review highlighted words below.`);
 
       state.lastResult = {
@@ -1515,31 +2243,15 @@
         goal: state.goal,
         prompt: $("scriptTextarea").value.trim().slice(0, 90),
         durationSec: Math.round(durationSec),
-        wpm,
-        fillerCount,
-        fillersPerMin,
-        longPauses: state.longPauses,
-        scriptAccuracy,
-        eyeContactPct,
-        exprMatchPct,
-        pitchLabel,
-        fixes: fixes.slice(0, 3),
-        analysedWords,
-        missedWords: missedWords.slice(0, 12)
+        wpm, fillerCount, fillersPerMin, longPauses: state.longPauses,
+        scriptAccuracy, eyeContactPct, exprMatchPct, pitchLabel,
+        fixes: fixes.slice(0, 3), analysedWords, missedWords: missedWords.slice(0, 12)
       };
 
-      // Save scores & transcript only (never video)
       const hist = loadHistory();
       hist.unshift({
-        date: state.lastResult.date,
-        goal: state.lastResult.goal,
-        prompt: state.lastResult.prompt,
-        wpm,
-        fillersPerMin,
-        longPauses: state.longPauses,
-        scriptAccuracy,
-        eyeContactPct,
-        exprMatchPct
+        date: state.lastResult.date, goal: state.lastResult.goal, prompt: state.lastResult.prompt,
+        wpm, fillersPerMin, longPauses: state.longPauses, scriptAccuracy, eyeContactPct, exprMatchPct
       });
       saveHistory(hist);
 
@@ -1554,7 +2266,7 @@
       const r = state.lastResult;
       if (!r) return;
       $("resultsMeta").textContent = `${r.goal} · ${r.durationSec}s recording · Pitch variety: ${r.pitchLabel}`;
-      $("playbackVideo").src = state.videoUrl;
+      if (state.videoUrl) $("playbackVideo").src = state.videoUrl;
 
       const cards = [
         { title: "Pace", val: `${r.wpm} WPM`, target: "Target: 120–160 WPM", desc: r.wpm >= 120 && r.wpm <= 160 ? "Clear, natural speaking speed." : r.wpm < 120 ? "A bit slow—bring up energy slightly." : "Slightly fast—pause between ideas." },
@@ -1592,7 +2304,7 @@
       const box = $("wordChipsBox");
       box.innerHTML = "";
       if (!r.analysedWords.length) {
-        box.innerHTML = `<p class="text-sm text-slate-500">No transcript words were captured. Check your microphone and try in Chrome or Edge.</p>`;
+        box.innerHTML = `<p class="text-sm text-slate-500">No browser transcript words were captured (your face, pace, and video were still analysed). Speak clearly in Chrome or Edge for word chips.</p>`;
       } else {
         r.analysedWords.forEach((w) => {
           const btn = document.createElement("button");
@@ -1603,21 +2315,20 @@
             filler: "border-purple-300 bg-purple-50 text-purple-900"
           };
           const iconMap = { good: "check", improve: "alert-triangle", filler: "message-circle" };
-          const labelMap = { good: "Good", improve: "Improve", filler: "Filler" };
-
           btn.className = `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 ${styleMap[w.status]}`;
-          btn.innerHTML = `<i data-lucide="${iconMap[w.status]}" class="h-3.5 w-3.5"></i><span>${w.word}</span><span class="sr-only">(${labelMap[w.status]})</span>`;
+          btn.innerHTML = `<i data-lucide="${iconMap[w.status]}" class="h-3.5 w-3.5"></i><span>${w.word}</span>`;
           btn.addEventListener("click", () => {
             const vid = $("playbackVideo");
-            vid.currentTime = Math.max(0, w.t - 0.15);
-            vid.play().catch(() => {});
+            if (state.videoUrl) {
+              vid.currentTime = Math.max(0, w.t - 0.15);
+              vid.play().catch(() => {});
+            }
             inspectWord(w);
           });
           box.appendChild(btn);
         });
       }
 
-      // Show missed script words
       r.missedWords.forEach((mw) => {
         const sp = document.createElement("span");
         sp.className = "inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 line-through";
@@ -1645,17 +2356,16 @@
       $("inspTip").textContent = w.tip;
     }
 
-    function speakSingle(rate) {
+    $("btnInspListen").addEventListener("click", () => {
       if (!state.selectedWordClean || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(state.selectedWordClean);
-      u.lang = "en-US";
-      u.rate = rate;
-      window.speechSynthesis.speak(u);
-    }
-
-    $("btnInspListen").addEventListener("click", () => speakSingle(1.0));
-    $("btnInspSlow").addEventListener("click", () => speakSingle(0.75));
+      window.speechSynthesis.speak(createIndianUtterance(state.selectedWordClean, state.demoGender, 0.95));
+    });
+    $("btnInspSlow").addEventListener("click", () => {
+      if (!state.selectedWordClean || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(createIndianUtterance(state.selectedWordClean, state.demoGender, 0.72));
+    });
 
     $("btnTryAgain").addEventListener("click", () => {
       switchView("practice");
@@ -1675,14 +2385,14 @@
     });
 
     $("btnDownloadVideo").addEventListener("click", () => {
-      if (!state.videoUrl) return;
+      if (!state.videoUrl) { showToast("No video clip available to download."); return; }
       const a = document.createElement("a");
       a.href = state.videoUrl;
       a.download = `speakcoach-${Date.now()}.webm`;
       a.click();
     });
 
-    // ==================== PROGRESS PAGE & CHART ====================
+    // ==================== PROGRESS PAGE ====================
     function renderProgress() {
       const hist = loadHistory();
       const uniqueDays = new Set(hist.map((h) => h.date.slice(0, 10)));
@@ -1725,11 +2435,7 @@
             { label: "Fillers / min", data: ordered.map((x) => x.fillersPerMin), borderColor: "#d97706", tension: 0.3 }
           ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom" } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
       });
     }
 
@@ -1742,6 +2448,8 @@
     // Init
     renderGoals();
     renderPromptOptions();
+    renderDemoLibrary();
+    populateVoiceDropdown();
     if (window.lucide) window.lucide.createIcons();
   </script>
 </body>
