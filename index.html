@@ -54,12 +54,221 @@
     .avatar-nod { transform: translateY(5px) scale(1.03); }
     .avatar-wrap { transition: transform 0.2s ease; }
 
+    /* ===== NORMAL MODE: IMPRESSIVE TEXT & HERO ANIMATIONS ===== */
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wordPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    }
+    .hero-gradient-text {
+      background: linear-gradient(90deg, #1e3a8a, #2563eb, #0891b2, #4f46e5, #1e3a8a);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      animation: gradientFlow 5.5s ease infinite;
+    }
+    body.dark-mode .hero-gradient-text {
+      background: linear-gradient(90deg, #60a5fa, #38bdf8, #a78bfa, #34d399, #60a5fa);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+    .hero-reveal { animation: floatUpFade 0.65s ease-out both; }
+    .hero-reveal-delay { animation: floatUpFade 0.85s ease-out 0.12s both; }
+    .rotating-word {
+      display: inline-block;
+      background: linear-gradient(90deg, #1d4ed8, #0284c7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+      animation: wordPop 2.8s ease-in-out infinite;
+    }
+    body.dark-mode .rotating-word {
+      background: linear-gradient(90deg, #38bdf8, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hover-lift { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -10px rgba(30, 64, 175, 0.18); }
+
+    /* ===== LIGHT & DARK MODE: ANIMATED LIQUID PALETTES + PRO DESIGN ===== */
+    #liquidBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Normal (Light) Mode Pastel Liquid Palettes */
+    body:not(.dark-mode) { background-color: #f8faff !important; }
+    body:not(.dark-mode) .liquid-blob { opacity: 0.28; filter: blur(85px); }
+    body:not(.dark-mode).palette-ocean .b1 { background: #38bdf8; }
+    body:not(.dark-mode).palette-ocean .b2 { background: #6366f1; }
+    body:not(.dark-mode).palette-ocean .b3 { background: #22d3ee; }
+
+    body:not(.dark-mode).palette-emerald .b1 { background: #34d399; }
+    body:not(.dark-mode).palette-emerald .b2 { background: #2dd4bf; }
+    body:not(.dark-mode).palette-emerald .b3 { background: #60a5fa; }
+
+    body:not(.dark-mode).palette-amethyst .b1 { background: #a78bfa; }
+    body:not(.dark-mode).palette-amethyst .b2 { background: #f472b6; }
+    body:not(.dark-mode).palette-amethyst .b3 { background: #818cf8; }
+
+    body:not(.dark-mode).palette-sunset .b1 { background: #fb923c; }
+    body:not(.dark-mode).palette-sunset .b2 { background: #fb7185; }
+    body:not(.dark-mode).palette-sunset .b3 { background: #fbbf24; }
+
+    /* Frosted Translucent Glass Cards in Normal Mode */
+    body:not(.dark-mode) .surface-card,
+    body:not(.dark-mode) .bg-white {
+      background: rgba(255, 255, 255, 0.82) !important;
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-color: rgba(148, 163, 184, 0.28) !important;
+      box-shadow: 0 10px 30px -12px rgba(30, 58, 138, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    body:not(.dark-mode) .nav-bar {
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+    }
+
+    /* Animated Shimmer CTA & Live Soundwave Bars */
+    @keyframes ctaShine {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .btn-cta-pro {
+      background: linear-gradient(110deg, #1e40af, #2563eb, #0284c7, #4f46e5) !important;
+      background-size: 220% auto;
+      animation: ctaShine 4s ease infinite;
+      box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-cta-pro:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.65);
+    }
+    .hero-top-accent {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-top-accent::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2563eb, #06b6d4, #7c3aed, #2563eb);
+      background-size: 200% auto;
+      animation: gradientFlow 5s linear infinite;
+    }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      width: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2563eb, #06b6d4);
+      transform-origin: center;
+      animation: waveBar 1.2s ease-in-out infinite;
+    }
+    body.dark-mode .wave-bar { background: linear-gradient(180deg, #38bdf8, #a78bfa); }
+
+    .liquid-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(75px);
+      opacity: 0.48;
+      animation: liquidDrift 14s ease-in-out infinite alternate;
+    }
+    .liquid-blob.b1 { width: 420px; height: 420px; top: -90px; left: -80px; }
+    .liquid-blob.b2 { width: 460px; height: 460px; bottom: -120px; right: -80px; animation-delay: -5s; }
+    .liquid-blob.b3 { width: 340px; height: 340px; top: 38%; left: 42%; animation-delay: -9s; }
+
+    @keyframes liquidDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -28px) scale(1.1); }
+      100% { transform: translate(-25px, 24px) scale(0.95); }
+    }
+
+    /* Palette 1: Ocean Aurora (default) */
+    body.dark-mode.palette-ocean { background-color: #040917 !important; }
+    body.dark-mode.palette-ocean .b1 { background: #0284c7; }
+    body.dark-mode.palette-ocean .b2 { background: #2563eb; }
+    body.dark-mode.palette-ocean .b3 { background: #06b6d4; }
+
+    /* Palette 2: Emerald Nebula */
+    body.dark-mode.palette-emerald { background-color: #03120e !important; }
+    body.dark-mode.palette-emerald .b1 { background: #059669; }
+    body.dark-mode.palette-emerald .b2 { background: #0d9488; }
+    body.dark-mode.palette-emerald .b3 { background: #10b981; }
+
+    /* Palette 3: Royal Amethyst */
+    body.dark-mode.palette-amethyst { background-color: #0c0618 !important; }
+    body.dark-mode.palette-amethyst .b1 { background: #7c3aed; }
+    body.dark-mode.palette-amethyst .b2 { background: #db2777; }
+    body.dark-mode.palette-amethyst .b3 { background: #4f46e5; }
+
+    /* Palette 4: Sunset Amber */
+    body.dark-mode.palette-sunset { background-color: #140905 !important; }
+    body.dark-mode.palette-sunset .b1 { background: #ea580c; }
+    body.dark-mode.palette-sunset .b2 { background: #e11d48; }
+    body.dark-mode.palette-sunset .b3 { background: #d97706; }
+
+    /* Translucent Liquid Glass Cards in Dark Mode */
+    body.dark-mode .nav-bar {
+      background-color: rgba(10, 18, 34, 0.58) !important;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    body.dark-mode .surface-card,
+    body.dark-mode .bg-white {
+      background: rgba(17, 25, 44, 0.46) !important;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    body.dark-mode .surface-soft,
+    body.dark-mode .bg-slate-50 {
+      background: rgba(12, 19, 34, 0.52) !important;
+      backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 palette-ocean">
+  <!-- Liquid Glass Animated Backdrop (Visible in Dark Mode) -->
+  <div id="liquidBackdrop" aria-hidden="true">
+    <div class="liquid-blob b1"></div>
+    <div class="liquid-blob b2"></div>
+    <div class="liquid-blob b3"></div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
@@ -76,6 +285,12 @@
         <button data-nav="practice" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Practice</button>
         <button data-nav="results" id="navResultsBtn" type="button" class="nav-btn hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Results</button>
         <button data-nav="progress" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Progress</button>
+        <select id="darkPaletteSelect" aria-label="Color palette" class="ml-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold">
+          <option value="palette-ocean">Ocean Liquid</option>
+          <option value="palette-emerald">Emerald Glass</option>
+          <option value="palette-amethyst">Royal Amethyst</option>
+          <option value="palette-sunset">Sunset Amber</option>
+        </select>
         <button id="btnDarkToggle" type="button" aria-label="Toggle dark mode" class="ml-1 rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100">
           <i id="darkIcon" data-lucide="moon" class="h-4 w-4"></i>
         </button>
@@ -87,20 +302,21 @@
     <!-- ==================== 1. LANDING PAGE (/) ==================== -->
     <section id="view-landing" class="space-y-12">
       <!-- Hero -->
-      <div class="surface-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
-        <div class="max-w-2xl space-y-5">
+      <div class="surface-card hero-top-accent rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
+        <div class="grid gap-8 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-8 space-y-5">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 border border-blue-200">
             <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
             Privacy-first speaking practice room
           </span>
-          <h1 class="text-3xl font-bold tracking-tight sm:text-5xl text-slate-900">
+          <h1 class="hero-gradient-text hero-reveal text-3xl font-extrabold tracking-tight sm:text-5xl">
             Practise speaking out loud. See exactly what to fix.
           </h1>
-          <p class="text-muted text-base sm:text-lg text-slate-600">
-            Watch Indian-accent Male &amp; Female animated demo sessions first, then speak to your camera for honest, word-by-word feedback on pace (WPM), fillers, eye contact, and facial expression.
+          <p class="hero-reveal-delay text-base sm:text-lg font-medium text-slate-700">
+            Built to sharpen your delivery for <span id="rotatingFocusWord" class="rotating-word">IELTS Band 8+</span> — watch Indian-accent Male &amp; Female animated demos, then get instant word-by-word feedback on pace (WPM), eye contact, and facial expression.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button id="heroStartBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <button id="heroStartBtn" type="button" class="btn-cta-pro inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-blue-600">
               <span>Start practising</span>
               <i data-lucide="arrow-right" class="h-4 w-4"></i>
             </button>
@@ -114,27 +330,57 @@
             </button>
           </div>
         </div>
+        <!-- Animated Visual Preview Card in Hero -->
+        <div class="lg:col-span-4 hero-reveal-delay">
+          <div class="surface-soft rounded-2xl border border-blue-200/70 bg-gradient-to-br from-blue-50/90 to-cyan-50/70 p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs font-semibold text-blue-900">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>Live AI Mirror</span>
+              <span class="rounded-full bg-white/80 px-2 py-0.5 text-blue-800">138 WPM</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5 h-12" aria-hidden="true">
+              <span class="wave-bar h-6" style="animation-delay:0s"></span>
+              <span class="wave-bar h-10" style="animation-delay:0.15s"></span>
+              <span class="wave-bar h-12" style="animation-delay:0.3s"></span>
+              <span class="wave-bar h-8" style="animation-delay:0.45s"></span>
+              <span class="wave-bar h-11" style="animation-delay:0.6s"></span>
+              <span class="wave-bar h-7" style="animation-delay:0.75s"></span>
+              <span class="wave-bar h-10" style="animation-delay:0.9s"></span>
+              <span class="wave-bar h-5" style="animation-delay:1.05s"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center text-xs">
+              <div class="rounded-xl bg-white/85 p-2 border border-slate-200/70">
+                <div class="text-slate-500">Eye Contact</div>
+                <div class="font-bold text-emerald-700 text-sm">92%</div>
+              </div>
+              <div class="rounded-xl bg-white/85 p-2 border border-slate-200/70">
+                <div class="text-slate-500">Expression</div>
+                <div class="font-bold text-blue-800 text-sm">Matched</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
       </div>
 
       <!-- How it works -->
       <div>
         <h2 class="text-xl font-bold tracking-tight mb-4">How it works</h2>
         <div class="grid gap-4 sm:grid-cols-3">
-          <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+          <div class="surface-card hover-lift rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
               <i data-lucide="play-square" class="h-5 w-5"></i>
             </div>
             <h3 class="font-semibold text-base mb-1">1. Watch a demo or pick a prompt</h3>
             <p class="text-muted text-sm text-slate-600">Learn expression &amp; pronunciation from category-wise Indian English Male &amp; Female demos, or pick from 60+ prompts.</p>
           </div>
-          <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+          <div class="surface-card hover-lift rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
               <i data-lucide="video" class="h-5 w-5"></i>
             </div>
             <h3 class="font-semibold text-base mb-1">2. Speak to your camera</h3>
             <p class="text-muted text-sm text-slate-600">Calibrate your neutral face in 3 seconds, then record while live meters track WPM pace, eye contact, and volume.</p>
           </div>
-          <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+          <div class="surface-card hover-lift rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
               <i data-lucide="check-circle-2" class="h-5 w-5"></i>
             </div>
@@ -204,7 +450,7 @@
             Face tracking, voice volume, pause detection, and video playback run locally in your browser. Live captions in Chrome use Google's browser speech service, and optional server transcription is strictly opt-in.
           </p>
         </div>
-        <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+        <div class="surface-card hover-lift rounded-xl border border-slate-200 bg-white p-5">
           <div class="flex items-center gap-2 font-semibold text-slate-900 mb-2">
             <i data-lucide="globe" class="h-5 w-5 text-blue-800"></i>
             <span>Browser support</span>
@@ -1012,33 +1258,72 @@
       );
     }
 
+    const DESI_ACCENT_PRESETS = {
+      "preset:desi-village-slow":   { label: "Desi Village Learner (Extra Slow & Clear)", lang: "en-IN", gender: "male",   pitch: 0.92, rateMult: 0.82, studioRate: 0.82, pauseMs: 520 },
+      "preset:desi-north-male":     { label: "Desi North Indian Male (UP/Bihar Tone)",    lang: "en-IN", gender: "male",   pitch: 0.84, rateMult: 0.88, studioRate: 0.90, pauseMs: 440 },
+      "preset:desi-north-female":   { label: "Desi North Indian Female (Warm Teacher)",   lang: "en-IN", gender: "female", pitch: 1.12, rateMult: 0.86, studioRate: 0.88, pauseMs: 440 },
+      "preset:desi-hinglish-casual":{ label: "Desi Everyday Conversational (Friendly)",   lang: "en-IN", gender: "male",   pitch: 0.96, rateMult: 0.94, studioRate: 0.96, pauseMs: 380 },
+      "preset:desi-south-clear":    { label: "Desi South Indian Crisp Articulation",      lang: "en-IN", gender: "female", pitch: 1.02, rateMult: 0.90, studioRate: 0.92, pauseMs: 400 },
+      "preset:desi-mentor-deep":    { label: "Desi Mentor / Narrator (Deep & Calm)",      lang: "en-IN", gender: "male",   pitch: 0.80, rateMult: 0.85, studioRate: 0.86, pauseMs: 480 }
+    };
+
     function populateVoiceDropdown() {
       const sel = $("libVoiceSelect");
-      if (!sel || !("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const indian = voices.filter((v) => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name));
-      const eng = voices.filter((v) => /^en/i.test(v.lang) && !indian.includes(v));
-      const ordered = [...indian, ...eng];
+      if (!sel) return;
       const prev = sel.value;
       sel.innerHTML = `<option value="">Auto (Best Indian ${state.demoGender === "female" ? "Female" : "Male"})</option>`;
-      ordered.forEach((v) => {
+
+      const grpDesi = document.createElement("optgroup");
+      grpDesi.label = "Desi & Village Indian English Presets";
+      Object.entries(DESI_ACCENT_PRESETS).forEach(([val, cfg]) => {
         const opt = document.createElement("option");
-        opt.value = v.name;
-        opt.textContent = `${v.name} (${v.lang})`;
-        sel.appendChild(opt);
+        opt.value = val;
+        opt.textContent = cfg.label;
+        grpDesi.appendChild(opt);
       });
+      sel.appendChild(grpDesi);
+
+      if ("speechSynthesis" in window) {
+        const voices = window.speechSynthesis.getVoices() || [];
+        const indian = voices.filter((v) => /en[-_]IN|hi[-_]IN/i.test(v.lang) || /india|hindi/i.test(v.name));
+        const eng = voices.filter((v) => /^en/i.test(v.lang) && !indian.includes(v));
+        const ordered = [...indian, ...eng];
+        if (ordered.length) {
+          const grpDev = document.createElement("optgroup");
+          grpDev.label = "Device Installed Voices";
+          ordered.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v.name;
+            opt.textContent = `${v.name} (${v.lang})`;
+            grpDev.appendChild(opt);
+          });
+          sel.appendChild(grpDev);
+        }
+      }
       if (prev) sel.value = prev;
     }
 
     function createIndianUtterance(text, gender, rate) {
       const u = new SpeechSynthesisUtterance(text);
+      const sel = $("libVoiceSelect");
+      const chosen = sel ? sel.value : "";
+      const voices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
+
+      if (chosen && DESI_ACCENT_PRESETS[chosen]) {
+        const cfg = DESI_ACCENT_PRESETS[chosen];
+        u.lang = "en-IN";
+        u.pitch = cfg.pitch;
+        u.rate = Math.max(0.55, Math.min(1.2, rate * cfg.rateMult));
+        const indianVoice = pickIndianVoice(cfg.gender || gender) || voices.find((v) => /^en/i.test(v.lang));
+        if (indianVoice) u.voice = indianVoice;
+        return u;
+      }
+
       u.lang = "en-IN";
       u.rate = rate;
       u.pitch = gender === "female" ? 1.08 : 0.85;
-      const sel = $("libVoiceSelect");
-      const chosenName = sel ? sel.value : "";
-      if (chosenName && "speechSynthesis" in window) {
-        const match = (window.speechSynthesis.getVoices() || []).find((v) => v.name === chosenName);
+      if (chosen) {
+        const match = voices.find((v) => v.name === chosen);
         if (match) { u.voice = match; return u; }
       }
       const v = pickIndianVoice(gender);
@@ -1060,10 +1345,19 @@
       catch (e) { showToast("Could not save session to local storage."); }
     }
 
-    // ==================== DARK MODE (FIXED + PERSISTED) ====================
+    // ==================== DARK MODE LIQUID PALETTES + HERO TEXT ANIMATION ====================
+    const PALETTES = ["palette-ocean", "palette-emerald", "palette-amethyst", "palette-sunset"];
+
+    function applyPalette(p) {
+      PALETTES.forEach((cls) => document.body.classList.remove(cls));
+      document.body.classList.add(p || "palette-ocean");
+      if ($("darkPaletteSelect")) $("darkPaletteSelect").value = p || "palette-ocean";
+      try { localStorage.setItem("speakcoach_palette", p || "palette-ocean"); } catch (e) {}
+    }
+
     function applyDarkMode(enabled) {
       document.body.classList.toggle("dark-mode", enabled);
-      const icon = $("darkIcon");
+            const icon = $("darkIcon");
       if (icon) {
         icon.setAttribute("data-lucide", enabled ? "sun" : "moon");
         if (window.lucide) window.lucide.createIcons();
@@ -1075,9 +1369,25 @@
       applyDarkMode(!document.body.classList.contains("dark-mode"));
     });
 
+    $("darkPaletteSelect").addEventListener("change", (e) => {
+      applyPalette(e.target.value);
+    });
+
     try {
+      const savedP = localStorage.getItem("speakcoach_palette");
+      if (savedP && PALETTES.includes(savedP)) applyPalette(savedP);
       if (localStorage.getItem("speakcoach_dark") === "1") applyDarkMode(true);
     } catch (e) {}
+
+    // Rotating attention-grabbing focus words in Hero
+    const HERO_WORDS = ["IELTS Band 8+", "Job Interviews", "Stage Presentations", "On-Camera Confidence", "Daily Fluency"];
+    let heroWordIdx = 0;
+    setInterval(() => {
+      const el = $("rotatingFocusWord");
+      if (!el || state.view !== "landing") return;
+      heroWordIdx = (heroWordIdx + 1) % HERO_WORDS.length;
+      el.textContent = HERO_WORDS[heroWordIdx];
+    }, 2800);
 
     // ==================== CLEANUP & NAVIGATION ====================
     function stopCameraAndAudio() {
@@ -1196,8 +1506,10 @@
     const STUDIO_AUDIO_FILES = {
       "daily-1:male":   "audio/" + "daily_1_male.mp3",
       "daily-1:female": "audio/" + "daily_1_female.mp3",
+      "daily-2:male":   "audio/" + "daily_2_desi_male.mp3",
       "job-1:male":     "audio/" + "job_1_male.mp3",
-      "narr-1:female":  "audio/" + "narr_1_female.mp3"
+      "narr-1:female":  "audio/" + "narr_1_female.mp3",
+      "narr-2:female":  "audio/" + "narr_2_desi_female.mp3"
     };
 
     function getStudioAudioPath() {
@@ -1232,7 +1544,7 @@
       clearTimeout(state.libDemoTimer);
       state.libDemoTimer = null;
       const a = $("studioAudioEl");
-      if (a) { a.pause(); a.currentTime = 0; a.ontimeupdate = null; a.onended = null; }
+      if (a) { a.pause(); a.currentTime = 0; a.ontimeupdate = null; a.onended = null; a.removeAttribute("src"); a.load(); }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       $("btnLibStop").classList.add("hidden");
       $("btnLibPlay").disabled = false;
@@ -1253,6 +1565,7 @@
         b.textContent = cat;
         b.addEventListener("click", () => {
           stopLibDemo();
+          if (state.customAudioUrl) { URL.revokeObjectURL(state.customAudioUrl); state.customAudioUrl = null; }
           state.demoCategory = cat;
           state.activeDemoId = DEMO_LIBRARY[cat][0].id;
           renderDemoLibrary();
@@ -1281,6 +1594,7 @@
         `;
         btn.addEventListener("click", () => {
           stopLibDemo();
+          if (state.customAudioUrl) { URL.revokeObjectURL(state.customAudioUrl); state.customAudioUrl = null; }
           state.activeDemoId = clip.id;
           renderDemoLibrary();
         });
@@ -1339,6 +1653,19 @@
       updateStudioBadge();
     });
     $("btnLibStop").addEventListener("click", stopLibDemo);
+    $("libVoiceSelect").addEventListener("change", () => {
+      stopLibDemo();
+      const val = $("libVoiceSelect").value;
+      const cfg = DESI_ACCENT_PRESETS[val];
+      if (cfg && cfg.gender) {
+        state.demoGender = cfg.gender;
+        updateAvatarGenderAppearance();
+      }
+      updateStudioBadge();
+      if (cfg) {
+        showToast(`Selected: ${cfg.label}`);
+      }
+    });
 
     $("btnLibPlay").addEventListener("click", () => {
       const clip = getActiveDemoSession();
@@ -1386,7 +1713,10 @@
 
       highlightAt(0);
 
-      const studioSrc = getStudioAudioPath();
+      const chosenVoiceVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
+      const presetCfg = DESI_ACCENT_PRESETS[chosenVoiceVal] || null;
+      // Use smooth zero-robotic Studio MP3 whenever available for this clip (adjusted to the selected Desi pace!)
+      const studioSrc = (!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null;
       const audioEl = $("studioAudioEl");
 
       const runTtsFallback = () => {
@@ -1442,7 +1772,7 @@
 
       if (studioSrc && audioEl) {
         audioEl.src = studioSrc;
-        audioEl.playbackRate = Math.min(1.25, Math.max(0.6, rate <= 0.8 ? 0.92 : rate));
+        audioEl.playbackRate = Math.min(1.25, Math.max(0.65, presetCfg ? presetCfg.studioRate : (rate <= 0.8 ? 0.92 : rate)));
         audioEl.ontimeupdate = () => {
           if (audioEl.duration && !isNaN(audioEl.duration)) {
             const pct = audioEl.currentTime / audioEl.duration;
