@@ -1,62 +1,1748 @@
-Build "SpeakCoach", a free, privacy-first web app that helps people prepare for high-stakes speaking: IELTS / PTE / TOEFL speaking tests, job interviews, class presentations, and on-camera videos. The user speaks to their webcam, and the app gives honest, word-by-word feedback on HOW they speak (voice + face), then lets them replay any word.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakCoach — Free IELTS &amp; Interview Speaking Practice with Instant Feedback</title>
+  <meta name="description" content="Practise speaking out loud for IELTS, job interviews, and presentations. Get instant, privacy-first word-by-word feedback on pace, fillers, eye contact, and facial expression." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root {
+      --brand: #1e40af;
+      --brand-light: #eff6ff;
+      --warn: #d97706;
+      --good: #059669;
+    }
+    html { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 16px; }
+    body { min-height: 100vh; }
+    .dark-mode { background-color: #0f172a !important; color: #f1f5f9 !important; }
+    .dark-mode .surface-card { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    .dark-mode .surface-soft { background-color: #0f172a !important; border-color: #334155 !important; }
+    .dark-mode .text-muted { color: #94a3b8 !important; }
+    .dark-mode .nav-bar { background-color: rgba(15, 23, 42, 0.92) !important; border-color: #334155 !important; }
+    .dark-mode input, .dark-mode textarea, .dark-mode select { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    #liveVideo { transform: scaleX(-1); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <!-- Toast Banner (replaces alert/confirm) -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
-AUDIENCE AND TONE
-- Primary users: non-native English speakers aged 17–30 preparing for an exam or interview, mostly on laptops and Android phones, often on mobile data.
-- Tone: encouraging, specific, never gimmicky. Every number shown must be explained in plain language.
+  <!-- Top Navigation -->
+  <header class="nav-bar sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <button id="navLogo" type="button" class="flex items-center gap-2 text-left text-lg font-bold tracking-tight text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600 rounded-lg px-1">
+        <i data-lucide="mic" class="h-5 w-5 text-blue-800"></i>
+        <span>SpeakCoach</span>
+      </button>
+      <nav aria-label="Main navigation" class="flex items-center gap-1 sm:gap-2">
+        <button data-nav="landing" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Home</button>
+        <button data-nav="practice" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Practice</button>
+        <button data-nav="results" id="navResultsBtn" type="button" class="nav-btn hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Results</button>
+        <button data-nav="progress" type="button" class="nav-btn rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Progress</button>
+        <button id="btnDarkToggle" type="button" aria-label="Toggle dark mode" class="ml-1 rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100">
+          <i data-lucide="moon" class="h-4 w-4"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
 
-PAGES
-1. Landing page (/)
-- Hero: "Practise speaking out loud. See exactly what to fix." One sentence on who it's for. Primary button "Start practising" (do NOT request the camera on this page).
-- "Why I built this" section with the creator's personal story (leave clearly marked placeholders for my text).
-- "How it works" in 3 steps: choose a prompt, speak to your camera, replay every word with feedback.
-- What you get feedback on: pace (WPM), filler words, pauses, script accuracy, eye contact, facial expression.
-- Privacy block: "Your video never leaves your device." Plainly state that live captions in Chrome use Google's speech service, and that any server transcription is opt-in.
-- Browser support note: best in Chrome or Edge on desktop or Android. Safari/Firefox get face-and-voice metrics but no live transcript.
-- Footer: creator name, GitHub and LinkedIn links, and a working contact form wired to Web3Forms (or Resend via Server Action) using an environment variable—never expose a raw email address in the UI.
+  <main class="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+    <!-- ==================== 1. LANDING PAGE (/) ==================== -->
+    <section id="view-landing" class="space-y-12">
+      <!-- Hero -->
+      <div class="surface-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
+        <div class="max-w-2xl space-y-5">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 border border-blue-200">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+            Privacy-first speaking practice room
+          </span>
+          <h1 class="text-3xl font-bold tracking-tight sm:text-5xl text-slate-900">
+            Practise speaking out loud. See exactly what to fix.
+          </h1>
+          <p class="text-muted text-base sm:text-lg text-slate-600">
+            Built for students and job seekers preparing for IELTS, PTE, TOEFL, interviews, and on-camera presentations—get honest, word-by-word feedback on your voice and facial expression right in your browser.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="heroStartBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <span>Start practising</span>
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+            <button id="heroProgressBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="trending-up" class="h-4 w-4"></i>
+              <span>View progress</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-2. Practice (/practice)
-- Step 1 · Choose a goal: IELTS Part 1, IELTS Part 2 (cue card), IELTS Part 3, Job interview, Presentation, Free script. Each goal has a library of at least 10 prompts. Users can also paste their own script.
-  - IELTS Part 2 mode: show the cue card, a 1-minute prep timer with a notes box, then a 2-minute speaking timer that stops automatically.
-  - Script mode: a large teleprompter-style script display (this is the signature visual element) with the current word highlighted while speaking.
-- Step 2 · Camera check: request camera + mic only when the user clicks "Turn on camera". If permission is denied, show browser-specific instructions and a "Try again" button. Lazy-load the MediaPipe Face Landmarker (~9 MB) here with a progress bar, not on page load.
-- Step 3 · 3-second calibration: "Look at the camera with a relaxed face." Store the user's neutral smile/brow baseline and score expression relative to it. If no face is detected during calibration, pause and prompt the user to retry.
-- Step 4 · Record: visible timer, live meters (eye contact, volume, pace), "Face not visible" warning when no face is detected, Stop button.
+      <!-- How it works -->
+      <div>
+        <h2 class="text-xl font-bold tracking-tight mb-4">How it works</h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+            <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
+              <i data-lucide="list-checks" class="h-5 w-5"></i>
+            </div>
+            <h3 class="font-semibold text-base mb-1">1. Choose a prompt</h3>
+            <p class="text-muted text-sm text-slate-600">Pick from 60+ IELTS, interview, and presentation prompts—or paste your own script into the teleprompter.</p>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+            <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
+              <i data-lucide="video" class="h-5 w-5"></i>
+            </div>
+            <h3 class="font-semibold text-base mb-1">2. Speak to your camera</h3>
+            <p class="text-muted text-sm text-slate-600">Calibrate your neutral face in 3 seconds, then record while live meters track eye contact, volume, and pace.</p>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+            <div class="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
+              <i data-lucide="play-circle" class="h-5 w-5"></i>
+            </div>
+            <h3 class="font-semibold text-base mb-1">3. Replay every word</h3>
+            <p class="text-muted text-sm text-slate-600">Tap any word in your transcript to jump straight to that moment and compare your expression against the target range.</p>
+          </div>
+        </div>
+      </div>
 
-3. Results (/practice/results, client-side state)
-- Report card at the top with 6 scores, each with a plain-English explanation and a target range: Pace (WPM, target 120–160), Filler words (count and per-minute), Long pauses (over 2s), Script accuracy % (only when a script was used), Eye contact % of speaking time, Expression match % (expression matched the meaning of key words).
-- "Top 3 things to fix next time", generated from the session metrics.
-- Video playback with a transcript of tappable word chips. Tapping a word seeks the video to that word and opens a panel: what you did vs the target for smile / eyebrows / eye contact, the stress pattern (e.g., im-POR-tant), Listen / Listen slowly buttons (speechSynthesis), and a tip.
-- Word chips use icons + colour + text label (Good / Improve / Missed / Filler), never colour alone, with a visible legend.
-- Script mode: align transcript to script (word-level diff) and mark skipped, added, and misrecognised words.
-- Buttons: Try again (same prompt), Next prompt, Download video.
+      <!-- What you get feedback on -->
+      <div>
+        <h2 class="text-xl font-bold tracking-tight mb-4">What you get feedback on</h2>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+            <i data-lucide="gauge" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Pace (WPM)</h3>
+              <p class="text-muted text-sm text-slate-600">Checks whether you stay in the clear 120–160 words per minute zone.</p>
+            </div>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+            <i data-lucide="message-square-warning" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Filler words</h3>
+              <p class="text-muted text-sm text-slate-600">Flags um, uh, like, basically, actually, you know, and sentence-starting "so".</p>
+            </div>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+            <i data-lucide="pause-circle" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Long pauses &amp; pitch</h3>
+              <p class="text-muted text-sm text-slate-600">Detects silences over 2 seconds and measures vocal pitch variety.</p>
+            </div>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+            <i data-lucide="file-check-2" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Script accuracy</h3>
+              <p class="text-muted text-sm text-slate-600">Word-level diff highlights skipped, added, and misrecognised words.</p>
+            </div>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+            <i data-lucide="eye" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Eye contact</h3>
+              <p class="text-muted text-sm text-slate-600">Combines eye gaze with ±15° head yaw and pitch tracking for % of speaking time.</p>
+            </div>
+          </div>
+          <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3">
+            <i data-lucide="smile" class="h-5 w-5 text-blue-800 shrink-0 mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Facial expression match</h3>
+              <p class="text-muted text-sm text-slate-600">Measures smile and eyebrows relative to your own relaxed baseline on key words.</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-4. Progress (/progress)
-- List of past sessions with date, goal, prompt, and the 6 scores. Line chart of pace, fillers per minute, and eye contact over time. Practice streak.
-- Store history with Neon Postgres + Better Auth (email + password). Guest mode works without an account; offer "Save your progress" after the first session. Never store video—only scores and transcripts.
+      <!-- Privacy + Browser Support -->
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="surface-card rounded-xl border border-emerald-200 bg-emerald-50/60 p-5">
+          <div class="flex items-center gap-2 font-semibold text-emerald-900 mb-2">
+            <i data-lucide="lock" class="h-5 w-5"></i>
+            <span>Your video never leaves your device.</span>
+          </div>
+          <p class="text-sm text-emerald-900/90">
+            Face tracking, voice volume, pause detection, and video playback run locally in your browser. Note that live captions in Chrome use Google's browser speech service, and optional server audio transcription is strictly opt-in.
+          </p>
+        </div>
+        <div class="surface-card rounded-xl border border-slate-200 bg-white p-5">
+          <div class="flex items-center gap-2 font-semibold text-slate-900 mb-2">
+            <i data-lucide="globe" class="h-5 w-5 text-blue-800"></i>
+            <span>Browser support</span>
+          </div>
+          <p class="text-muted text-sm text-slate-600">
+            Works best in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop and Android. Safari and Firefox get full face-and-voice metrics, though live browser transcripts are unavailable there.
+          </p>
+        </div>
+      </div>
 
-TECHNICAL REQUIREMENTS
-- Stack: Next.js App Router + TypeScript + Tailwind CSS + shadcn/ui.
-- Face tracking: @mediapipe/tasks-vision FaceLandmarker with outputFaceBlendshapes and outputFacialTransformationMatrixes. Try the GPU delegate and fall back cleanly to CPU. Run detection at ~12 fps, and pause when the tab is hidden or not recording.
-- Eye contact: eyes not looking up/down/in/out (all eyeLook* blendshapes) AND head yaw/pitch within ±15° (from the transformation matrix). Report it as % of speaking time.
-- Voice analysis: Web Audio AnalyserNode for volume (RMS), pause detection (silence over 2s), and pitch variety (autocorrelation). Convert pitch standard deviation (Hz) into a plain-English label (Monotone / Natural / Expressive) rather than showing raw Hz.
-- Video recording: dynamically detect supported MediaRecorder MIME types in order (`video/webm;codecs=vp8,opus` -> `video/webm` -> `video/mp4`) for Chrome, Android, and Safari compatibility.
-- Live transcript: Web Speech API with `continuous` + `interimResults`. Timestamp each word when it first appears in interim results. Restart recognition in `onend` while recording. Handle `onerror` (`no-speech`, `audio-capture`, `not-allowed`) gracefully without crashing or stopping the video recording, and show clear user-facing reasons. On Stop, wait for the final result (max 2s) before analysing.
-- Accurate analysis (opt-in toggle "More accurate analysis"): after recording, send AUDIO ONLY to a Route Handler that transcribes it with word-level timestamps through the AI SDK + Vercel AI Gateway, and use those timestamps for word-to-face alignment.
-- AI coaching: when a script or prompt is chosen, call a Server Action using AI SDK `generateObject` to return, for each key word, the intended emotion (enthusiastic / emphatic / empathetic / neutral), the stress pattern, and a one-line tip. Cache it per script. After a session, generate the "Top 3 fixes" from the metrics.
-- Free-tier resilience & rate limiting: enforce simple IP/user rate limiting (e.g., 5 AI requests/day) on AI Route Handlers and Server Actions. If AI API keys are missing or quota is exceeded, automatically fall back to a local client-side keyword/emotion dictionary and Web Speech timestamps so the app continues working cleanly with zero errors.
-- One source of truth for targets: each mood has numeric `{min, max}` for smile and eyebrow. Use the EXACT same numbers for display and pass/fail scoring, flagging both too little and too much expression.
-- Filler detection list: um, uh, er, ah, like, you know, basically, actually, so (sentence-initial), I mean.
-- Resource cleanup: stop all camera/mic tracks when leaving `/practice` or after results. Revoke object URLs. No silent catch blocks.
-- Accessibility: labels on every input, `aria-live` for status messages, keyboard-operable word chips, 14px minimum text, respects `prefers-reduced-motion`.
-- SEO: title "SpeakCoach — Free IELTS & Interview Speaking Practice with Instant Feedback", meta description, Open Graph image, favicon, web app manifest.
+      <!-- Why I built this -->
+      <div class="surface-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-bold tracking-tight">Why I built this</h2>
+        <blockquote class="border-l-4 border-blue-800 pl-4 italic text-slate-700 text-sm sm:text-base">
+          "Confidence isn't about speaking without mistakes—it's about showing up on camera, hearing yourself honestly, and improving one word at a time."
+        </blockquote>
+        <p class="text-muted text-sm sm:text-base text-slate-600">
+          [CREATOR STORY PLACEHOLDER: Replace this paragraph with Kuldeep's personal story about preparing for interviews and exams from a non-native English background and wanting an honest, free speaking mirror.]
+        </p>
+      </div>
 
-DESIGN
-- A calm, focused practice-room feel. Light neutral background, one confident brand colour plus one accent for "needs work". Large readable type for the teleprompter. Dark mode optional.
-- Mobile-first: on phones the camera sits on top, and the script and meters stack below.
-- No emojis as icons, no cartoon avatar. For the demo, use real text-to-speech (`speechSynthesis`) with word highlighting synced via `utterance.onboundary`, plus an automatic timer-based word-highlight fallback if no `onboundary` event fires within 400ms (required for Android Chrome).
+      <!-- Footer + Contact Form (No raw email exposed) -->
+      <footer class="surface-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div class="grid gap-8 md:grid-cols-2">
+          <div class="space-y-3">
+            <div class="flex items-center gap-2 font-bold text-lg text-blue-900">
+              <i data-lucide="mic" class="h-5 w-5"></i>
+              <span>SpeakCoach</span>
+            </div>
+            <p class="text-muted text-sm text-slate-600">
+              Created by <strong>Kuldeep</strong>. Free, privacy-first speaking practice for learners everywhere.
+            </p>
+            <div class="flex items-center gap-3 pt-1">
+              <a href="https://github.com/kuldeepcyber/SpeakCoach" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i data-lucide="github" class="h-4 w-4"></i>
+                <span>GitHub</span>
+              </a>
+              <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i data-lucide="linkedin" class="h-4 w-4"></i>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
 
-BUILD ORDER (IMPLEMENT IN 3 PHASES)
-Verify each phase compiles with zero TypeScript errors before moving to the next:
-1. Phase 1: Core `/practice` (camera check, MediaPipe lazy-load, 3s calibration, recording, Web Audio + Web Speech + MediaPipe sync) and `/practice/results` (6-score report card, word-level diff, tappable word chips, demo TTS with fallback, download video)—100% working client-side.
-2. Phase 2: Landing page (`/`), prompt libraries (10+ prompts per goal), IELTS Part 2 timers, contact form (Web3Forms/Resend), accessibility polish, and SEO metadata/manifest.
-3. Phase 3: Neon Postgres + Better Auth (`/progress` history, charts, practice streak), opt-in audio-only transcription Route Handler, cached `generateObject` coaching Server Action, and rate-limited fallback logic.
+          <form id="contactForm" class="space-y-3">
+            <h3 class="font-semibold text-base">Contact Kuldeep</h3>
+            <div>
+              <label for="contactName" class="block text-sm font-medium mb-1">Your name</label>
+              <input id="contactName" type="text" required placeholder="Your name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="contactMessage" class="block text-sm font-medium mb-1">Message or feedback</label>
+              <textarea id="contactMessage" rows="2" required placeholder="Share feedback, bug reports, or feature ideas..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-700 focus:outline-none"></textarea>
+            </div>
+            <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-blue-800 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900">
+              <i data-lucide="send" class="h-4 w-4"></i>
+              <span>Send message</span>
+            </button>
+            <p id="contactStatus" aria-live="polite" class="text-xs text-slate-500"></p>
+          </form>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 2. PRACTICE PAGE (/practice) ==================== -->
+    <section id="view-practice" class="hidden space-y-5">
+      <!-- Step Indicator -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Practice Room</h1>
+          <p id="practiceStepSubtitle" class="text-muted text-sm text-slate-600">Step 1 · Choose a goal and prompt</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs font-semibold">
+          <span id="stepBadge1" class="rounded-full bg-blue-800 px-2.5 py-1 text-white">1. Prompt</span>
+          <span id="stepBadge2" class="rounded-full bg-slate-200 px-2.5 py-1 text-slate-600">2. Camera</span>
+          <span id="stepBadge3" class="rounded-full bg-slate-200 px-2.5 py-1 text-slate-600">3. Calibrate</span>
+          <span id="stepBadge4" class="rounded-full bg-slate-200 px-2.5 py-1 text-slate-600">4. Record</span>
+        </div>
+      </div>
+
+      <!-- STEP 1: Goal & Prompt -->
+      <div id="practiceStep1" class="surface-card rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-2">Choose your speaking goal</label>
+          <div id="goalGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="promptSelect" class="block text-sm font-semibold mb-1.5">Select a prompt (10+ per goal)</label>
+            <select id="promptSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-700 focus:outline-none"></select>
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="btnRandomPrompt" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              <i data-lucide="shuffle" class="h-4 w-4"></i>
+              <span>Random prompt</span>
+            </button>
+            <button id="btnGoStep2" type="button" class="ml-auto inline-flex items-center gap-2 rounded-xl bg-blue-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">
+              <span>Continue to Camera</span>
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- IELTS Part 2 Prep Panel -->
+        <div id="ieltsPart2Panel" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-blue-900">IELTS Part 2 Cue Card · 1-min prep + 2-min auto-stop</span>
+            <div class="flex items-center gap-2">
+              <span id="prepTimerText" class="rounded-lg bg-white px-2.5 py-1 font-mono text-sm font-bold text-blue-900 border border-blue-200">01:00</span>
+              <button id="btnStartPrep" type="button" class="rounded-lg bg-blue-800 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-900">Start 1-min prep</button>
+            </div>
+          </div>
+          <label for="ieltsNotes" class="block text-xs font-medium text-blue-900">Prep notes (bullet points only)</label>
+          <textarea id="ieltsNotes" rows="2" placeholder="Jot down quick keywords during your 1-minute prep..." class="w-full rounded-lg border border-blue-200 bg-white p-2.5 text-sm"></textarea>
+        </div>
+
+        <!-- Editable Script / Prompt Text -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="scriptTextarea" class="text-sm font-semibold">Prompt / Custom Script</label>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+              <input id="toggleScriptMode" type="checkbox" checked class="rounded border-slate-300 text-blue-800" />
+              <span>Enable teleprompter &amp; script accuracy diff</span>
+            </label>
+          </div>
+          <textarea id="scriptTextarea" rows="3" class="w-full rounded-xl border border-slate-300 p-3 text-base leading-relaxed focus:border-blue-700 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Guided Demo Player (TTS + onboundary + Android timer fallback, no cartoon avatar) -->
+        <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="volume-2" class="h-4 w-4 text-blue-800"></i>
+              <span class="text-sm font-semibold">Listen &amp; Watch Delivery Demo</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="demoRateSelect" class="sr-only">Demo playback speed</label>
+              <select id="demoRateSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
+                <option value="1">Normal (1.0x)</option>
+                <option value="0.8">Slow (0.8x)</option>
+              </select>
+              <button id="btnPlayDemo" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-900">
+                <i data-lucide="play" class="h-3.5 w-3.5"></i>
+                <span>Play Demo</span>
+              </button>
+              <button id="btnStopDemo" type="button" class="hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+                <i data-lucide="square" class="h-3.5 w-3.5"></i>
+                <span>Stop</span>
+              </button>
+            </div>
+          </div>
+          <div id="demoCueBar" class="hidden flex flex-wrap items-center gap-2 text-xs">
+            <span id="demoMoodBadge" class="rounded-full bg-blue-100 px-2.5 py-1 font-semibold text-blue-900">Natural</span>
+            <span id="demoTargetSmile" class="rounded-md bg-white border border-slate-200 px-2 py-1 text-slate-700">Smile: 10–30%</span>
+            <span id="demoTargetBrow" class="rounded-md bg-white border border-slate-200 px-2 py-1 text-slate-700">Eyebrow: 10–25%</span>
+            <span id="demoTargetEye" class="rounded-md bg-white border border-slate-200 px-2 py-1 text-slate-700">Eye contact: Direct</span>
+          </div>
+          <div id="demoWordsBox" class="hidden flex flex-wrap gap-1.5 rounded-lg bg-white border border-slate-200 p-3 text-base leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- STEPS 2, 3, 4: Camera, Calibration & Recording -->
+      <div id="practiceStage" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btnBackToStep1" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            <span>Change prompt</span>
+          </button>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+            <input id="toggleOptInServer" type="checkbox" class="rounded border-slate-300 text-blue-800" />
+            <span>More accurate analysis (opt-in audio transcription)</span>
+          </label>
+        </div>
+
+        <!-- Mobile-first layout: Camera on top, teleprompter & meters directly below -->
+        <div class="grid gap-4 lg:grid-cols-12">
+          <!-- Camera Column -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="relative overflow-hidden rounded-2xl bg-slate-950 aspect-[4/3] sm:aspect-video border border-slate-300">
+              <video id="liveVideo" autoplay playsinline muted class="h-full w-full object-cover"></video>
+
+              <!-- Camera Off Overlay -->
+              <div id="cameraOffOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 p-6 text-center text-white">
+                <i data-lucide="camera" class="h-10 w-10 text-blue-400 mb-3"></i>
+                <p class="font-semibold text-base mb-1">HD Camera &amp; Microphone Check</p>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-sm mb-4">Your video stays on your device. Camera opens first, then the face model loads locally.</p>
+                <button id="btnTurnOnCamera" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
+                  <i data-lucide="video" class="h-4 w-4"></i>
+                  <span>Turn on camera</span>
+                </button>
+                <div id="cameraErrorBox" class="hidden mt-4 max-w-md rounded-xl border border-amber-400/40 bg-amber-950/70 p-3 text-left text-xs text-amber-100"></div>
+              </div>
+
+              <!-- Calibration Overlay -->
+              <div id="calibrationOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/70 p-4 text-center text-white backdrop-blur-xs">
+                <p class="text-sm font-medium uppercase tracking-wider text-blue-300">3-Second Calibration</p>
+                <p class="mt-1 text-lg font-bold">Look at the camera with a relaxed face</p>
+                <div id="calCountdown" class="mt-3 text-4xl font-bold text-white">3</div>
+              </div>
+
+              <!-- Status Badges -->
+              <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+                <span id="camStatusPill" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-semibold text-white">
+                  <span id="camStatusDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+                  <span id="camStatusLabel">Camera off</span>
+                </span>
+                <span id="recordTimerPill" class="hidden rounded-full bg-red-600 px-3 py-1 font-mono text-xs font-bold text-white">00:00</span>
+              </div>
+
+              <!-- Face Not Visible Warning -->
+              <div id="noFaceBanner" role="alert" class="hidden absolute bottom-3 left-3 right-3 rounded-xl bg-amber-600/95 px-3 py-2 text-center text-xs font-semibold text-white">
+                Face not visible — centre your face and check lighting.
+              </div>
+            </div>
+
+            <!-- Lazy-load Progress Bar -->
+            <div id="modelProgressWrap" class="hidden surface-card rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-medium">
+                <span id="modelProgressText">Loading MediaPipe face model...</span>
+                <span id="modelProgressPct">0%</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div id="modelProgressBar" class="h-full bg-blue-700 transition-all" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="surface-card rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center gap-2">
+              <button id="btnCalibrate" type="button" disabled class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:opacity-40">
+                <i data-lucide="scan-face" class="h-4 w-4"></i>
+                <span>Start 3s Calibration</span>
+              </button>
+              <button id="btnStartRec" type="button" disabled class="hidden inline-flex items-center gap-2 rounded-xl bg-blue-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:opacity-40">
+                <i data-lucide="circle-dot" class="h-4 w-4"></i>
+                <span>Start Recording</span>
+              </button>
+              <button id="btnStopRec" type="button" class="hidden inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+                <i data-lucide="square" class="h-4 w-4"></i>
+                <span>Stop &amp; Analyse</span>
+              </button>
+              <p id="practiceLiveStatus" aria-live="polite" class="text-xs text-slate-600 w-full sm:w-auto sm:ml-auto">Turn on your camera to begin.</p>
+            </div>
+          </div>
+
+          <!-- Teleprompter & Live Meters Column (Directly below camera on mobile) -->
+          <div class="lg:col-span-5 space-y-3">
+            <!-- Teleprompter Script Box -->
+            <div id="teleprompterCard" class="surface-card rounded-2xl border border-slate-200 bg-white p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Teleprompter</span>
+                <button id="btnToggleTeleprompter" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Hide</button>
+              </div>
+              <div id="teleprompterBody" class="max-h-44 sm:max-h-64 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-3 text-base sm:text-lg leading-relaxed font-medium text-slate-800"></div>
+            </div>
+
+            <!-- Live Meters -->
+            <div class="surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Metrics</span>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                  <div class="text-xs text-slate-500">Eye Contact</div>
+                  <div id="liveEyeVal" class="text-sm font-bold text-blue-900 mt-0.5">—</div>
+                </div>
+                <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                  <div class="text-xs text-slate-500">Volume</div>
+                  <div id="liveVolVal" class="text-sm font-bold text-blue-900 mt-0.5">—</div>
+                </div>
+                <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                  <div class="text-xs text-slate-500">Pace</div>
+                  <div id="livePaceVal" class="text-sm font-bold text-blue-900 mt-0.5">0 WPM</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                  <div class="text-xs text-slate-500">Smile (vs neutral)</div>
+                  <div id="liveSmileVal" class="text-sm font-bold text-slate-800 mt-0.5">0%</div>
+                </div>
+                <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                  <div class="text-xs text-slate-500">Eyebrow (vs neutral)</div>
+                  <div id="liveBrowVal" class="text-sm font-bold text-slate-800 mt-0.5">0%</div>
+                </div>
+              </div>
+              <p id="liveSpeechWarning" aria-live="polite" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-2 text-xs text-amber-800"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. RESULTS PAGE (/practice/results) ==================== -->
+    <section id="view-results" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Session Report</h1>
+          <p id="resultsMeta" class="text-muted text-sm text-slate-600"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnTryAgain" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            <span>Try again</span>
+          </button>
+          <button id="btnNextPrompt" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-900">
+            <span>Next prompt</span>
+            <i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </button>
+          <button id="btnDownloadVideo" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            <span>Download video</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Score Report Card -->
+      <div id="reportCardsGrid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- Top 3 Things to Fix Next Time -->
+      <div class="surface-card rounded-2xl border border-amber-200 bg-amber-50/50 p-5 space-y-2.5">
+        <div class="flex items-center gap-2 font-bold text-amber-900">
+          <i data-lucide="target" class="h-5 w-5 text-amber-600"></i>
+          <span>Top 3 things to fix next time</span>
+        </div>
+        <ol id="topFixesList" class="list-decimal pl-5 space-y-1.5 text-sm text-slate-800"></ol>
+      </div>
+
+      <!-- Video Replay + Word-by-Word Inspection -->
+      <div class="grid gap-5 lg:grid-cols-12">
+        <div class="lg:col-span-6 space-y-3">
+          <div class="overflow-hidden rounded-2xl bg-black aspect-video border border-slate-300">
+            <video id="playbackVideo" controls playsinline class="h-full w-full object-cover"></video>
+          </div>
+          <!-- Word Inspector Panel -->
+          <div id="wordInspector" class="hidden surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="inspWord" class="text-lg font-bold text-blue-900"></span>
+                <span id="inspTime" class="ml-1.5 text-xs text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnInspListen" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">
+                  <i data-lucide="volume-2" class="h-3.5 w-3.5"></i>
+                  <span>Listen</span>
+                </button>
+                <button id="btnInspSlow" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">
+                  <i data-lucide="snail" class="h-3.5 w-3.5"></i>
+                  <span>Listen slowly</span>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <div class="text-xs text-slate-500">Smile</div>
+                <div id="inspSmileYou" class="text-sm font-bold mt-0.5">—</div>
+                <div id="inspSmileTarget" class="text-xs text-emerald-700 mt-0.5">Target: —</div>
+              </div>
+              <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <div class="text-xs text-slate-500">Eyebrows</div>
+                <div id="inspBrowYou" class="text-sm font-bold mt-0.5">—</div>
+                <div id="inspBrowTarget" class="text-xs text-emerald-700 mt-0.5">Target: —</div>
+              </div>
+              <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <div class="text-xs text-slate-500">Eye Contact</div>
+                <div id="inspEyeYou" class="text-sm font-bold mt-0.5">—</div>
+                <div class="text-xs text-emerald-700 mt-0.5">Target: Direct</div>
+              </div>
+            </div>
+            <div class="space-y-1 text-sm">
+              <p><strong>Stress pattern:</strong> <span id="inspStress" class="font-mono text-blue-800"></span></p>
+              <p><strong>Tip:</strong> <span id="inspTip" class="text-slate-700"></span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3">
+          <div class="surface-card rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-base">Tap any word to replay</h2>
+              <!-- Accessible Non-Color-Only Legend -->
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-300 px-2 py-0.5 text-emerald-800 font-medium">
+                  <i data-lucide="check" class="h-3 w-3"></i> Good
+                </span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-300 px-2 py-0.5 text-amber-800 font-medium">
+                  <i data-lucide="alert-triangle" class="h-3 w-3"></i> Improve
+                </span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-purple-50 border border-purple-300 px-2 py-0.5 text-purple-800 font-medium">
+                  <i data-lucide="message-circle" class="h-3 w-3"></i> Filler
+                </span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-300 px-2 py-0.5 text-slate-700 font-medium">
+                  <i data-lucide="minus-circle" class="h-3 w-3"></i> Missed
+                </span>
+              </div>
+            </div>
+            <div id="wordChipsBox" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Save Progress Prompt (Guest Mode) -->
+          <div class="surface-card rounded-xl border border-blue-200 bg-blue-50/60 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-blue-950">Session saved locally to Progress</p>
+              <p class="text-xs text-blue-900/80">Only your scores and transcript are stored—never your video.</p>
+            </div>
+            <button id="btnViewProgressFromResults" type="button" class="rounded-lg bg-blue-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-900">
+              View Progress Chart
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PROGRESS PAGE (/progress) ==================== -->
+    <section id="view-progress" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Your Progress</h1>
+          <p class="text-muted text-sm text-slate-600">Track pace, filler words, and eye contact across sessions. Videos are never stored.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="surface-card rounded-xl border border-slate-200 bg-white px-4 py-2 text-center">
+            <div class="text-xs text-slate-500">Practice Streak</div>
+            <div id="streakValue" class="text-lg font-bold text-blue-900">0 days</div>
+          </div>
+          <button id="btnClearHistory" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Clear local history
+          </button>
+        </div>
+      </div>
+
+      <!-- Trend Chart -->
+      <div class="surface-card rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 class="font-bold text-base mb-3">Trends over time</h2>
+        <div class="relative h-72">
+          <canvas id="progressChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Session History List -->
+      <div class="surface-card rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+        <h2 class="font-bold text-base">Past Sessions</h2>
+        <div id="historyList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    // ==================== SINGLE SOURCE OF TRUTH: TARGET RANGES ====================
+    const MOOD_TARGETS = {
+      enthusiastic: { label: "Enthusiastic", smile: { min: 30, max: 70 }, brow: { min: 15, max: 50 } },
+      emphatic:     { label: "Emphatic",     smile: { min: 5,  max: 35 }, brow: { min: 20, max: 60 } },
+      empathetic:   { label: "Empathetic",   smile: { min: 0,  max: 15 }, brow: { min: 10, max: 35 } },
+      neutral:      { label: "Neutral",      smile: { min: 5,  max: 30 }, brow: { min: 5,  max: 30 } }
+    };
+
+    const KEYWORD_COACHING = {
+      excited:       { mood: "enthusiastic", stress: "ex-CI-ted",       tip: "Lift your pitch on CI and let a genuine smile show." },
+      amazing:       { mood: "enthusiastic", stress: "a-MA-zing",       tip: "Stretch the MA vowel slightly with warm eyes." },
+      happy:         { mood: "enthusiastic", stress: "HAP-py",          tip: "Keep your tone light and relaxed." },
+      great:         { mood: "enthusiastic", stress: "GREAT",           tip: "Pause briefly right after the word to let it land." },
+      love:          { mood: "enthusiastic", stress: "LOVE",            tip: "Soften your tone slightly so it sounds authentic." },
+      proud:         { mood: "enthusiastic", stress: "PROUD",           tip: "Hold steady eye contact with a warm smile." },
+      enjoy:         { mood: "enthusiastic", stress: "en-JOY",          tip: "Stress JOY clearly with relaxed eyebrows." },
+      important:     { mood: "emphatic",     stress: "im-POR-tant",     tip: "Slow down slightly and raise eyebrows on POR." },
+      definitely:    { mood: "emphatic",     stress: "DEF-i-nit-ly",    tip: "Pronounce all four syllables cleanly." },
+      key:           { mood: "emphatic",     stress: "KEY",             tip: "Lock eye contact and add a short pause." },
+      impact:        { mood: "emphatic",     stress: "IM-pact",         tip: "Deliver with steady volume and clear articulation." },
+      solution:      { mood: "emphatic",     stress: "so-LU-tion",      tip: "Stress LU with confident posture." },
+      believe:       { mood: "emphatic",     stress: "be-LIEVE",        tip: "Hold your gaze steady to sound convincing." },
+      unfortunately: { mood: "empathetic",   stress: "un-FOR-tu-nate-ly", tip: "Keep a composed, neutral mouth (avoid smiling)." },
+      problem:       { mood: "empathetic",   stress: "PROB-lem",        tip: "Stay calm and serious with steady eye contact." },
+      challenge:     { mood: "empathetic",   stress: "CHAL-lenge",      tip: "Keep eyebrows focused rather than overly raised." },
+      difficult:     { mood: "empathetic",   stress: "DIF-fi-cult",     tip: "Stress DIF clearly without rushing." },
+      sorry:         { mood: "empathetic",   stress: "SOR-ry",          tip: "Lower your pace slightly to sound sincere." }
+    };
+
+    const SINGLE_FILLERS = new Set(["um", "uh", "er", "ah", "like", "basically", "actually"]);
+
+    // ==================== 60 PROMPTS ACROSS 6 GOALS ====================
+    const PROMPT_LIBRARY = {
+      "IELTS Part 1": [
+        "Tell me about the city or town where you grew up and what makes it special to you.",
+        "Do you prefer studying in the morning or late at night? Explain why.",
+        "What kind of music do you usually listen to when you want to relax?",
+        "How often do you use public transport, and how could it be improved?",
+        "Describe a hobby you enjoyed as a child and whether you still do it today.",
+        "Do you like cooking at home or eating out with friends?",
+        "How has technology changed the way you stay in touch with your family?",
+        "What kind of weather do you enjoy most, and what do you like to do on those days?",
+        "Do you prefer reading printed books or reading on a screen?",
+        "What is your favourite room in your home and why do you like spending time there?"
+      ],
+      "IELTS Part 2": [
+        "Describe a challenging project you completed recently. Say what it was, what difficulties you faced, how you solved them, and how you felt afterwards.",
+        "Describe a teacher or mentor who inspired you. Say who they are, how you met them, what they taught you, and why they made a lasting impact.",
+        "Describe a time you learned a useful new skill. Say what the skill was, why you wanted to learn it, how you practised, and how it helps you now.",
+        "Describe a memorable trip you took with friends or family. Say where you went, what happened, and why you still remember it.",
+        "Describe a piece of technology you find genuinely helpful. Say what it is, how you use it daily, and what life would be like without it.",
+        "Describe a goal you set for yourself and achieved. Say what the goal was, what steps you took, and why it felt important.",
+        "Describe a time you helped someone solve a problem. Say who needed help, what you did, and what the result was.",
+        "Describe a book, film, or talk that changed your perspective. Say what it was about and what lesson you took away.",
+        "Describe a busy period in your life. Say when it happened, what kept you busy, and how you managed your time.",
+        "Describe a place in your town you would recommend to visitors. Say where it is, what people can do there, and why you enjoy it."
+      ],
+      "IELTS Part 3": [
+        "Why do you think some people find it difficult to speak confidently in front of an audience?",
+        "How important is learning a second language for career growth in today's economy?",
+        "Do you think online education can ever completely replace traditional classrooms?",
+        "What are the main advantages and disadvantages of working remotely?",
+        "Should universities focus more on practical skills than theoretical exams?",
+        "How does social media influence the way young people communicate in real life?",
+        "What role should governments play in encouraging renewable energy?",
+        "Why do some people prefer working in large companies while others choose startups?",
+        "How can cities reduce traffic congestion without hurting daily commuters?",
+        "Do you believe artificial intelligence creates more opportunities or more challenges for students?"
+      ],
+      "Job Interview": [
+        "Tell me about yourself and what makes you excited about this role.",
+        "Describe a difficult technical or team problem you solved and the impact it had.",
+        "What is your biggest strength, and can you share a concrete example of it?",
+        "Tell me about a time you made a mistake. Unfortunately, things happen—how did you handle it?",
+        "Why do you want to join our organisation, and what key value will you bring?",
+        "Describe a situation where you had to learn something new under a tight deadline.",
+        "How do you handle disagreements with a teammate during an important project?",
+        "Tell me about a project you are genuinely proud of and your exact contribution.",
+        "Where do you see your skills developing over the next two to three years?",
+        "What motivates you to do your best work when a task feels challenging?"
+      ],
+      "Presentation": [
+        "Hello everyone, I am really excited to share an important update today. Unfortunately, we faced a small problem earlier, but the final solution is amazing.",
+        "Today I want to walk you through three key findings from our project and explain why they definitely matter for our next milestone.",
+        "Imagine saving two hours every single day with one simple workflow change. Let me show you how our solution makes that possible.",
+        "Thank you for joining. Before we dive into the numbers, let us look at the core challenge our users face every morning.",
+        "Our testing revealed an important insight: users do not want more buttons—they want clear, honest feedback they can act on immediately.",
+        "In the next two minutes, I will cover the problem, our practical approach, and the measurable impact we achieved.",
+        "Many teams struggle with clear communication under pressure. Here is a simple three-step framework that solves that challenge.",
+        "To wrap up, I believe this approach gives us a reliable, low-cost foundation we can scale with confidence.",
+        "Let us compare our initial prototype with the updated version so you can see exactly what improved and why.",
+        "I appreciate your time today. I would love to hear your questions and discuss how we can take this forward."
+      ],
+      "Free Script": [
+        "Hello everyone, I am really excited to share an important update today. Unfortunately, we faced a small problem, but the final result is amazing!",
+        "My name is Kuldeep, and I enjoy building practical web tools that solve real everyday problems cleanly and reliably.",
+        "Good morning! Today I want to explain why consistent daily practice is the key to confident English speaking.",
+        "Thank you for this opportunity. I believe my hands-on project experience has prepared me to contribute from day one.",
+        "One difficult challenge I faced this year taught me how to break complex problems into small, calm steps.",
+        "Clear communication is not about speaking fast—it is about pausing with purpose and making steady eye contact.",
+        "I am genuinely proud of how much my delivery has improved simply by watching myself back and fixing one habit at a time.",
+        "Here is a quick sixty-second summary of my final-year engineering project and the real-world problem it addresses.",
+        "Welcome to my channel! Today we are testing a practical tool that helps you practise speaking on camera.",
+        "Thank you for listening. Please share your feedback so I can keep making this even better."
+      ]
+    };
+
+    // ==================== APP STATE ====================
+    const state = {
+      view: "landing",
+      goal: "Presentation",
+      promptIdx: 0,
+      stream: null,
+      faceLandmarker: null,
+      mediaRecorder: null,
+      audioCtx: null,
+      analyser: null,
+      recognition: null,
+      recordedChunks: [],
+      videoUrl: null,
+      isCalibrating: false,
+      isRecording: false,
+      baseline: { smile: 0, brow: 0, calibrated: false },
+      recordStart: 0,
+      lastDetectTime: 0,
+      faceSamples: [],
+      wordEvents: [],
+      volumeSamples: [],
+      pitchSamples: [],
+      longPauses: 0,
+      silenceStart: null,
+      lastResult: null,
+      prepInterval: null,
+      recInterval: null,
+      demoTimer: null,
+      chartInstance: null,
+      selectedWordClean: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== UTILITIES ====================
+    function showToast(msg) {
+      const el = $("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3800);
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("speakcoach_history_v1") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      try {
+        localStorage.setItem("speakcoach_history_v1", JSON.stringify(list.slice(0, 50)));
+      } catch (e) {
+        showToast("Could not save session to local storage.");
+      }
+    }
+
+    function stopCameraAndAudio() {
+      state.isRecording = false;
+      state.isCalibrating = false;
+      clearInterval(state.recInterval);
+      clearInterval(state.prepInterval);
+      if (state.recognition) {
+        try { state.recognition.onend = null; state.recognition.stop(); } catch (e) { console.warn(e); }
+        state.recognition = null;
+      }
+      if (state.stream) {
+        state.stream.getTracks().forEach((t) => t.stop());
+        state.stream = null;
+      }
+      if (state.audioCtx) {
+        try { state.audioCtx.close(); } catch (e) { console.warn(e); }
+        state.audioCtx = null;
+        state.analyser = null;
+      }
+      $("liveVideo").srcObject = null;
+      $("cameraOffOverlay").classList.remove("hidden");
+      $("calibrationOverlay").classList.add("hidden");
+      $("camStatusLabel").textContent = "Camera off";
+      $("camStatusDot").className = "h-2 w-2 rounded-full bg-slate-400";
+      $("recordTimerPill").classList.add("hidden");
+      $("btnCalibrate").disabled = true;
+      $("btnCalibrate").classList.remove("hidden");
+      $("btnStartRec").classList.add("hidden");
+      $("btnStopRec").classList.add("hidden");
+    }
+
+    function switchView(target) {
+      if (state.view === "practice" && target !== "practice") {
+        stopCameraAndAudio();
+        stopDemo();
+      }
+      state.view = target;
+      ["landing", "practice", "results", "progress"].forEach((v) => {
+        $("view-" + v).classList.toggle("hidden", v !== target);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const active = btn.dataset.nav === target;
+        btn.classList.toggle("bg-blue-50", active);
+        btn.classList.toggle("text-blue-900", active);
+      });
+      if (target === "progress") renderProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== NAVIGATION & DARK MODE ====================
+    $("navLogo").addEventListener("click", () => switchView("landing"));
+    $("heroStartBtn").addEventListener("click", () => switchView("practice"));
+    $("heroProgressBtn").addEventListener("click", () => switchView("progress"));
+    $("btnViewProgressFromResults").addEventListener("click", () => switchView("progress"));
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.addEventListener("click", () => switchView(b.dataset.nav));
+    });
+    $("btnDarkToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+    });
+
+    // Contact form (Web3Forms ready — no raw email in UI)
+    $("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      $("contactStatus").textContent = "Message captured! In production, set NEXT_PUBLIC_WEB3FORMS_KEY to deliver directly to your inbox.";
+      showToast("Thanks for reaching out!");
+      e.target.reset();
+    });
+
+    // ==================== PRACTICE STEP 1: GOALS & PROMPTS ====================
+    function renderGoals() {
+      const grid = $("goalGrid");
+      grid.innerHTML = "";
+      Object.keys(PROMPT_LIBRARY).forEach((goal) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = state.goal === goal;
+        btn.className = `rounded-xl border px-3 py-2 text-left text-sm font-semibold transition ${
+          active
+            ? "border-blue-800 bg-blue-50 text-blue-900"
+            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+        }`;
+        btn.textContent = goal;
+        btn.addEventListener("click", () => {
+          state.goal = goal;
+          state.promptIdx = 0;
+          renderGoals();
+          renderPromptOptions();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderPromptOptions() {
+      const list = PROMPT_LIBRARY[state.goal];
+      const sel = $("promptSelect");
+      sel.innerHTML = "";
+      list.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${idx + 1}. ${p.slice(0, 72)}${p.length > 72 ? "..." : ""}`;
+        sel.appendChild(opt);
+      });
+      sel.value = state.promptIdx;
+      $("scriptTextarea").value = list[state.promptIdx];
+      $("ieltsPart2Panel").classList.toggle("hidden", state.goal !== "IELTS Part 2");
+      updateTeleprompter();
+    }
+
+    $("promptSelect").addEventListener("change", (e) => {
+      state.promptIdx = Number(e.target.value);
+      $("scriptTextarea").value = PROMPT_LIBRARY[state.goal][state.promptIdx];
+      updateTeleprompter();
+    });
+
+    $("btnRandomPrompt").addEventListener("click", () => {
+      const list = PROMPT_LIBRARY[state.goal];
+      state.promptIdx = Math.floor(Math.random() * list.length);
+      renderPromptOptions();
+    });
+
+    $("scriptTextarea").addEventListener("input", updateTeleprompter);
+
+    function updateTeleprompter(highlightIdx = -1) {
+      const text = $("scriptTextarea").value.trim();
+      const words = text ? text.split(/\s+/) : [];
+      const body = $("teleprompterBody");
+      body.innerHTML = "";
+      words.forEach((w, idx) => {
+        const sp = document.createElement("span");
+        sp.textContent = w + " ";
+        if (idx === highlightIdx) {
+          sp.className = "rounded bg-blue-800 px-1 text-white";
+        }
+        body.appendChild(sp);
+      });
+    }
+
+    $("btnStartPrep").addEventListener("click", () => {
+      clearInterval(state.prepInterval);
+      let secs = 60;
+      $("prepTimerText").textContent = "01:00";
+      state.prepInterval = setInterval(() => {
+        secs--;
+        const m = String(Math.floor(secs / 60)).padStart(2, "0");
+        const s = String(secs % 60).padStart(2, "0");
+        $("prepTimerText").textContent = `${m}:${s}`;
+        if (secs <= 0) {
+          clearInterval(state.prepInterval);
+          showToast("1-minute prep finished! Click Continue to Camera.");
+        }
+      }, 1000);
+    });
+
+    // ==================== GUIDED DEMO PLAYER (onboundary + Android 400ms timer fallback) ====================
+    function stopDemo() {
+      clearInterval(state.demoTimer);
+      clearTimeout(state.demoTimer);
+      state.demoTimer = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      $("btnStopDemo").classList.add("hidden");
+      $("btnPlayDemo").disabled = false;
+    }
+
+    $("btnStopDemo").addEventListener("click", stopDemo);
+    $("btnPlayDemo").addEventListener("click", () => {
+      const text = $("scriptTextarea").value.trim();
+      if (!text) return;
+      stopDemo();
+
+      const words = text.split(/\s+/);
+      const box = $("demoWordsBox");
+      box.innerHTML = "";
+      box.classList.remove("hidden");
+      $("demoCueBar").classList.remove("hidden");
+      $("btnStopDemo").classList.remove("hidden");
+      $("btnPlayDemo").disabled = true;
+
+      const spans = words.map((w) => {
+        const s = document.createElement("span");
+        s.textContent = w;
+        s.className = "rounded px-1.5 py-0.5 text-slate-600 transition";
+        box.appendChild(s);
+        return s;
+      });
+
+      const highlightWord = (idx) => {
+        if (idx < 0 || idx >= words.length) return;
+        spans.forEach((el, i) => {
+          el.className = i === idx
+            ? "rounded bg-blue-800 px-1.5 py-0.5 font-semibold text-white"
+            : "rounded px-1.5 py-0.5 text-slate-600";
+        });
+        const clean = words[idx].toLowerCase().replace(/[^a-z']/g, "");
+        const kw = KEYWORD_COACHING[clean];
+        const mood = kw ? kw.mood : "neutral";
+        const mt = MOOD_TARGETS[mood];
+        $("demoMoodBadge").textContent = `${words[idx]} · ${mt.label}`;
+        $("demoTargetSmile").textContent = `Smile: ${mt.smile.min}–${mt.smile.max}%`;
+        $("demoTargetBrow").textContent = `Eyebrow: ${mt.brow.min}–${mt.brow.max}%`;
+        $("demoTargetEye").textContent = "Eye contact: Direct";
+      };
+
+      const rate = Number($("demoRateSelect").value) || 1;
+      let boundaryFired = false;
+      let charStarts = [];
+      let pos = 0;
+      words.forEach((w) => { charStarts.push(pos); pos += w.length + 1; });
+
+      highlightWord(0);
+
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = rate;
+        utter.onboundary = (e) => {
+          boundaryFired = true;
+          let idx = 0;
+          for (let i = 0; i < charStarts.length; i++) {
+            if (charStarts[i] <= e.charIndex) idx = i;
+          }
+          highlightWord(idx);
+        };
+        utter.onend = () => stopDemo();
+        window.speechSynthesis.speak(utter);
+      }
+
+      // Automatic Android Chrome fallback if onboundary doesn't fire within 400ms
+      setTimeout(() => {
+        if (!boundaryFired && !$("btnStopDemo").classList.contains("hidden")) {
+          let i = 1;
+          state.demoTimer = setInterval(() => {
+            if (i >= words.length) { stopDemo(); return; }
+            highlightWord(i++);
+          }, Math.round(380 / rate));
+        }
+      }, 420);
+    });
+
+    // ==================== STEP TRANSITIONS ====================
+    function setStepBadges(step) {
+      for (let i = 1; i <= 4; i++) {
+        const el = $("stepBadge" + i);
+        el.className = i === step
+          ? "rounded-full bg-blue-800 px-2.5 py-1 text-white"
+          : i < step
+          ? "rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800"
+          : "rounded-full bg-slate-200 px-2.5 py-1 text-slate-600";
+      }
+    }
+
+    $("btnGoStep2").addEventListener("click", () => {
+      stopDemo();
+      $("practiceStep1").classList.add("hidden");
+      $("practiceStage").classList.remove("hidden");
+      $("teleprompterCard").classList.toggle("hidden", !$("toggleScriptMode").checked);
+      $("practiceStepSubtitle").textContent = "Step 2 · Turn on HD camera and load face tracker";
+      setStepBadges(2);
+      updateTeleprompter();
+    });
+
+    $("btnBackToStep1").addEventListener("click", () => {
+      stopCameraAndAudio();
+      $("practiceStage").classList.add("hidden");
+      $("practiceStep1").classList.remove("hidden");
+      $("practiceStepSubtitle").textContent = "Step 1 · Choose a goal and prompt";
+      setStepBadges(1);
+    });
+
+    $("btnToggleTeleprompter").addEventListener("click", () => {
+      const hidden = $("teleprompterBody").classList.toggle("hidden");
+      $("btnToggleTeleprompter").textContent = hidden ? "Show" : "Hide";
+    });
+
+    // ==================== STEP 2: HD CAMERA + LAZY MEDIAPIPE (GPU -> CPU) ====================
+    $("btnTurnOnCamera").addEventListener("click", async () => {
+      $("cameraErrorBox").classList.add("hidden");
+      $("modelProgressWrap").classList.remove("hidden");
+      $("modelProgressText").textContent = "Step 1/3 · Opening HD camera & microphone...";
+      $("modelProgressPct").textContent = "20%";
+      $("modelProgressBar").style.width = "20%";
+
+      try {
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: "user" },
+          audio: true
+        });
+        $("liveVideo").srcObject = state.stream;
+        await $("liveVideo").play();
+        $("cameraOffOverlay").classList.add("hidden");
+        $("camStatusLabel").textContent = "HD Camera on · Loading AI...";
+        $("camStatusDot").className = "h-2 w-2 rounded-full bg-amber-400";
+
+        // Setup Web Audio AnalyserNode
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+        const src = state.audioCtx.createMediaStreamSource(state.stream);
+        state.analyser = state.audioCtx.createAnalyser();
+        state.analyser.fftSize = 2048;
+        src.connect(state.analyser);
+      } catch (err) {
+        $("cameraErrorBox").classList.remove("hidden");
+        $("cameraErrorBox").innerHTML = `<strong>Permission needed:</strong> ${err.message}. Click the lock/camera icon in your browser address bar, allow Camera & Microphone, then click <em>Turn on camera</em> again.`;
+        $("modelProgressWrap").classList.add("hidden");
+        return;
+      }
+
+      if (!state.faceLandmarker) {
+        try {
+          $("modelProgressText").textContent = "Step 2/3 · Loading MediaPipe WASM runtime...";
+          $("modelProgressPct").textContent = "55%";
+          $("modelProgressBar").style.width = "55%";
+
+          const mp = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+          const vision = await mp.FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+          );
+
+          $("modelProgressText").textContent = "Step 3/3 · Downloading face model (~9 MB)...";
+          $("modelProgressPct").textContent = "80%";
+          $("modelProgressBar").style.width = "80%";
+
+          const modelPath = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+          try {
+            state.faceLandmarker = await Promise.race([
+              mp.FaceLandmarker.createFromOptions(vision, {
+                baseOptions: { modelAssetPath: modelPath, delegate: "GPU" },
+                outputFaceBlendshapes: true,
+                outputFacialTransformationMatrixes: true,
+                runningMode: "VIDEO",
+                numFaces: 1
+              }),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("GPU timeout")), 6000))
+            ]);
+          } catch (gpuErr) {
+            state.faceLandmarker = await mp.FaceLandmarker.createFromOptions(vision, {
+              baseOptions: { modelAssetPath: modelPath, delegate: "CPU" },
+              outputFaceBlendshapes: true,
+              outputFacialTransformationMatrixes: true,
+              runningMode: "VIDEO",
+              numFaces: 1
+            });
+          }
+        } catch (err) {
+          $("practiceLiveStatus").textContent = "Face model failed to load: " + err.message;
+          showToast("Could not load MediaPipe face model. Check internet connection.");
+          return;
+        }
+      }
+
+      $("modelProgressText").textContent = "Face tracker ready";
+      $("modelProgressPct").textContent = "100%";
+      $("modelProgressBar").style.width = "100%";
+      setTimeout(() => $("modelProgressWrap").classList.add("hidden"), 800);
+
+      $("camStatusLabel").textContent = "HD Camera & AI Ready";
+      $("camStatusDot").className = "h-2 w-2 rounded-full bg-emerald-400";
+      $("btnCalibrate").disabled = false;
+      $("practiceStepSubtitle").textContent = "Step 3 · 3-second neutral calibration";
+      $("practiceLiveStatus").textContent = "Click Start 3s Calibration and look at the lens with a relaxed face.";
+      setStepBadges(3);
+      requestAnimationFrame(detectionLoop);
+    });
+
+    // ==================== FACE + VOICE DETECTION (~12 FPS, pauses when hidden) ====================
+    function computeYawPitchFromMatrix(mat) {
+      if (!mat || !mat.data || mat.data.length < 16) return { yaw: 0, pitch: 0 };
+      const m = mat.data;
+      const sy = Math.sqrt(m[0] * m[0] + m[4] * m[4]);
+      const pitch = Math.atan2(m[9], m[10]) * (180 / Math.PI);
+      const yaw = Math.atan2(-m[8], sy) * (180 / Math.PI);
+      return { yaw, pitch };
+    }
+
+    function estimatePitchHz(buf, sampleRate) {
+      let rms = 0;
+      for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / buf.length);
+      if (rms < 0.015) return null;
+      let bestOffset = -1, bestCorr = 0;
+      const minLag = Math.floor(sampleRate / 320);
+      const maxLag = Math.floor(sampleRate / 75);
+      for (let lag = minLag; lag < maxLag; lag++) {
+        let corr = 0;
+        for (let i = 0; i < buf.length - lag; i++) corr += buf[i] * buf[i + lag];
+        if (corr > bestCorr) { bestCorr = corr; bestOffset = lag; }
+      }
+      return bestOffset > 0 ? sampleRate / bestOffset : null;
+    }
+
+    let calSmileBuf = [], calBrowBuf = [];
+
+    function detectionLoop() {
+      if (!state.stream) return;
+      const now = performance.now();
+      if (!document.hidden && (state.isCalibrating || state.isRecording || state.view === "practice") && now - state.lastDetectTime >= 83) {
+        state.lastDetectTime = now;
+        const video = $("liveVideo");
+
+        if (state.faceLandmarker && video.readyState >= 2) {
+          try {
+            const res = state.faceLandmarker.detectForVideo(video, now);
+            const hasFace = res.faceBlendshapes && res.faceBlendshapes.length > 0;
+            $("noFaceBanner").classList.toggle("hidden", hasFace);
+
+            if (hasFace) {
+              const scores = {};
+              for (const c of res.faceBlendshapes[0].categories) scores[c.categoryName] = c.score;
+              const rawSmile = ((scores.mouthSmileLeft || 0) + (scores.mouthSmileRight || 0)) * 50;
+              const rawBrow = Math.max(scores.browInnerUp || 0, ((scores.browOuterUpLeft || 0) + (scores.browOuterUpRight || 0)) / 2) * 100;
+
+              const lookAway = Math.max(
+                scores.eyeLookDownLeft || 0, scores.eyeLookDownRight || 0,
+                scores.eyeLookUpLeft || 0, scores.eyeLookUpRight || 0,
+                scores.eyeLookInLeft || 0, scores.eyeLookInRight || 0,
+                scores.eyeLookOutLeft || 0, scores.eyeLookOutRight || 0
+              );
+              const mat = res.facialTransformationMatrixes?.[0];
+              const { yaw, pitch } = computeYawPitchFromMatrix(mat);
+              const eyeContact = lookAway < 0.42 && Math.abs(yaw) <= 15 && Math.abs(pitch) <= 15;
+
+              if (state.isCalibrating) {
+                calSmileBuf.push(rawSmile);
+                calBrowBuf.push(rawBrow);
+              }
+
+              const relSmile = Math.max(0, Math.min(100, Math.round(rawSmile - state.baseline.smile)));
+              const relBrow = Math.max(0, Math.min(100, Math.round(rawBrow - state.baseline.brow)));
+
+              $("liveSmileVal").textContent = relSmile + "%";
+              $("liveBrowVal").textContent = relBrow + "%";
+              $("liveEyeVal").textContent = eyeContact ? "Good" : "Look at lens";
+
+              if (state.isRecording) {
+                state.faceSamples.push({
+                  t: (now - state.recordStart) / 1000,
+                  smile: relSmile,
+                  brow: relBrow,
+                  eyeContact
+                });
+              }
+            }
+          } catch (e) {
+            console.warn("Detection frame error:", e);
+          }
+        }
+
+        // Voice RMS, >2s pause detection, and pitch variety
+        if (state.analyser && state.isRecording) {
+          const buf = new Float32Array(state.analyser.fftSize);
+          state.analyser.getFloatTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          const rms = Math.sqrt(sum / buf.length);
+          const volPct = Math.min(100, Math.round(rms * 420));
+          $("liveVolVal").textContent = volPct < 8 ? "Quiet" : volPct > 70 ? "Strong" : "Clear";
+          state.volumeSamples.push(volPct);
+
+          if (rms < 0.012) {
+            if (!state.silenceStart) state.silenceStart = now;
+          } else {
+            if (state.silenceStart && now - state.silenceStart >= 2000) state.longPauses++;
+            state.silenceStart = null;
+            const hz = estimatePitchHz(buf, state.audioCtx.sampleRate);
+            if (hz) state.pitchSamples.push(hz);
+          }
+        }
+      }
+      requestAnimationFrame(detectionLoop);
+    }
+
+    // ==================== STEP 3: 3-SECOND CALIBRATION ====================
+    $("btnCalibrate").addEventListener("click", () => {
+      calSmileBuf = [];
+      calBrowBuf = [];
+      state.isCalibrating = true;
+      $("calibrationOverlay").classList.remove("hidden");
+      $("btnCalibrate").disabled = true;
+
+      let count = 3;
+      $("calCountdown").textContent = count;
+      const iv = setInterval(() => {
+        count--;
+        if (count > 0) {
+          $("calCountdown").textContent = count;
+        } else {
+          clearInterval(iv);
+          state.isCalibrating = false;
+          $("calibrationOverlay").classList.add("hidden");
+
+          if (calSmileBuf.length < 3) {
+            $("btnCalibrate").disabled = false;
+            showToast("No face detected during calibration. Please centre your face and retry.");
+            return;
+          }
+          state.baseline.smile = calSmileBuf.reduce((a, b) => a + b, 0) / calSmileBuf.length;
+          state.baseline.brow = calBrowBuf.reduce((a, b) => a + b, 0) / calBrowBuf.length;
+          state.baseline.calibrated = true;
+
+          $("btnCalibrate").classList.add("hidden");
+          $("btnStartRec").classList.remove("hidden");
+          $("btnStartRec").disabled = false;
+          $("practiceStepSubtitle").textContent = "Step 4 · Record your response";
+          $("practiceLiveStatus").textContent = "Calibration saved! Click Start Recording when ready.";
+          setStepBadges(4);
+          showToast("Neutral face calibrated.");
+        }
+      }, 1000);
+    });
+
+    // ==================== STEP 4: RECORDING + WEB SPEECH ====================
+    $("btnStartRec").addEventListener("click", () => {
+      state.recordedChunks = [];
+      state.faceSamples = [];
+      state.wordEvents = [];
+      state.volumeSamples = [];
+      state.pitchSamples = [];
+      state.longPauses = 0;
+      state.silenceStart = null;
+      $("liveSpeechWarning").classList.add("hidden");
+
+      const mimeCandidates = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+      const supportedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+      state.mediaRecorder = new MediaRecorder(state.stream, supportedMime ? { mimeType: supportedMime } : {});
+      state.mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) state.recordedChunks.push(e.data);
+      };
+      state.mediaRecorder.onstop = () => finalizeAndAnalyse();
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        state.recognition = new SpeechRec();
+        state.recognition.continuous = true;
+        state.recognition.interimResults = true;
+        state.recognition.lang = "en-US";
+
+        let seenCount = 0;
+        state.recognition.onresult = (event) => {
+          let fullTranscript = "";
+          for (let i = 0; i < event.results.length; i++) {
+            fullTranscript += event.results[i][0].transcript + " ";
+          }
+          const tokens = fullTranscript.trim().split(/\s+/).filter(Boolean);
+          const elapsed = (performance.now() - state.recordStart) / 1000;
+          while (seenCount < tokens.length) {
+            const raw = tokens[seenCount];
+            const clean = raw.toLowerCase().replace(/[^a-z']/g, "");
+            if (clean) {
+              state.wordEvents.push({ word: raw, clean, t: Math.max(0, elapsed - 0.15) });
+            }
+            seenCount++;
+          }
+          if (elapsed > 2) {
+            const wpm = Math.round((state.wordEvents.length / elapsed) * 60);
+            $("livePaceVal").textContent = `${wpm} WPM`;
+          }
+          if ($("toggleScriptMode").checked) updateTeleprompter(Math.min(seenCount, 999));
+        };
+
+        state.recognition.onerror = (e) => {
+          $("liveSpeechWarning").classList.remove("hidden");
+          $("liveSpeechWarning").textContent = `Speech notice (${e.error}): recording continues cleanly.`;
+        };
+
+        state.recognition.onend = () => {
+          if (state.isRecording) {
+            try { state.recognition.start(); } catch (e) { console.warn(e); }
+          }
+        };
+
+        try { state.recognition.start(); } catch (e) { console.warn(e); }
+      } else {
+        $("liveSpeechWarning").classList.remove("hidden");
+        $("liveSpeechWarning").textContent = "Live browser transcript isn't available in Safari/Firefox; face & voice metrics are still active.";
+      }
+
+      state.recordStart = performance.now();
+      state.isRecording = true;
+      state.mediaRecorder.start();
+
+      $("btnStartRec").classList.add("hidden");
+      $("btnStopRec").classList.remove("hidden");
+      $("recordTimerPill").classList.remove("hidden");
+      $("camStatusLabel").textContent = "Recording";
+      $("camStatusDot").className = "h-2 w-2 rounded-full bg-red-500 animate-pulse";
+      $("practiceLiveStatus").textContent = "Speak clearly into the lens, then click Stop & Analyse.";
+
+      let recSecs = 0;
+      $("recordTimerPill").textContent = "00:00";
+      state.recInterval = setInterval(() => {
+        recSecs++;
+        const m = String(Math.floor(recSecs / 60)).padStart(2, "0");
+        const s = String(recSecs % 60).padStart(2, "0");
+        $("recordTimerPill").textContent = `${m}:${s}`;
+        if (state.goal === "IELTS Part 2" && recSecs >= 120) {
+          stopRecordingFlow();
+          showToast("2-minute IELTS Part 2 timer reached—analysing now.");
+        }
+      }, 1000);
+    });
+
+    function stopRecordingFlow() {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      clearInterval(state.recInterval);
+      $("btnStopRec").disabled = true;
+      $("practiceLiveStatus").textContent = "Finalising transcript & analysing...";
+      if (state.recognition) {
+        state.recognition.onend = null;
+        try { state.recognition.stop(); } catch (e) { console.warn(e); }
+      }
+      setTimeout(() => {
+        if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+          state.mediaRecorder.stop();
+        }
+      }, 800);
+    }
+
+    $("btnStopRec").addEventListener("click", stopRecordingFlow);
+
+    // ==================== ANALYSIS & RESULTS ====================
+    function nearestFace(t) {
+      if (!state.faceSamples.length) return { smile: 0, brow: 0, eyeContact: true };
+      return state.faceSamples.reduce((best, cur) => Math.abs(cur.t - t) < Math.abs(best.t - t) ? cur : best);
+    }
+
+    function computePitchLabel(samples) {
+      if (samples.length < 5) return "Natural";
+      const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+      const variance = samples.reduce((a, b) => a + (b - mean) ** 2, 0) / samples.length;
+      const std = Math.sqrt(variance);
+      if (std < 18) return "Monotone";
+      if (std > 50) return "Expressive";
+      return "Natural";
+    }
+
+    function finalizeAndAnalyse() {
+      const durationSec = Math.max(1, (performance.now() - state.recordStart) / 1000);
+      const mime = state.recordedChunks[0]?.type || "video/webm";
+      if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+      const blob = new Blob(state.recordedChunks, { type: mime });
+      state.videoUrl = URL.createObjectURL(blob);
+
+      // Evaluate words
+      let fillerCount = 0;
+      let keyWordTotal = 0;
+      let keyWordMatched = 0;
+
+      const analysedWords = state.wordEvents.map((w, idx) => {
+        const prev = state.wordEvents[idx - 1]?.clean || "";
+        const next = state.wordEvents[idx + 1]?.clean || "";
+        const isMultiFiller = (w.clean === "you" && next === "know") || (w.clean === "i" && next === "mean");
+        const isSentenceSo = w.clean === "so" && (idx === 0 || /[.!?]$/.test(state.wordEvents[idx - 1]?.word || ""));
+        const isFiller = SINGLE_FILLERS.has(w.clean) || isMultiFiller || isSentenceSo;
+        if (isFiller) fillerCount++;
+
+        const face = nearestFace(w.t);
+        const kw = KEYWORD_COACHING[w.clean];
+        const mood = kw ? kw.mood : "neutral";
+        const targetRange = MOOD_TARGETS[mood];
+
+        const smileOk = face.smile >= targetRange.smile.min && face.smile <= targetRange.smile.max;
+        const browOk = face.brow >= targetRange.brow.min && face.brow <= targetRange.brow.max;
+
+        let status = "good";
+        let tip = kw ? kw.tip : "Clear delivery with steady camera gaze.";
+
+        if (isFiller) {
+          status = "filler";
+          tip = "Try replacing this filler with a calm 0.5-second silent pause.";
+        } else if (kw) {
+          keyWordTotal++;
+          if (smileOk && browOk && face.eyeContact) {
+            keyWordMatched++;
+            status = "good";
+          } else {
+            status = "improve";
+            if (face.smile < targetRange.smile.min) tip = `Add a bit more warmth/smile here (${targetRange.smile.min}–${targetRange.smile.max}%). ` + tip;
+            else if (face.smile > targetRange.smile.max) tip = `Tone down the smile slightly for a more composed look (${targetRange.smile.min}–${targetRange.smile.max}%). ` + tip;
+            else if (!face.eyeContact) tip = "Keep your eyes and head aimed at the camera lens on this word.";
+          }
+        } else if (!face.eyeContact) {
+          status = "improve";
+          tip = "Eye contact or head angle drifted beyond ±15° on this word.";
+        }
+
+        return {
+          ...w,
+          status,
+          face,
+          targetRange,
+          stress: kw ? kw.stress : w.word.toUpperCase(),
+          tip
+        };
+      });
+
+      // Script accuracy word-level diff
+      const scriptMode = $("toggleScriptMode").checked;
+      let scriptAccuracy = null;
+      let missedWords = [];
+      if (scriptMode) {
+        const scriptTokens = $("scriptTextarea").value.trim().split(/\s+/).map((x) => x.toLowerCase().replace(/[^a-z']/g, "")).filter(Boolean);
+        const spokenSet = new Set(analysedWords.map((w) => w.clean));
+        let hits = 0;
+        scriptTokens.forEach((st) => {
+          if (spokenSet.has(st)) hits++;
+          else missedWords.push(st);
+        });
+        scriptAccuracy = scriptTokens.length ? Math.round((hits / scriptTokens.length) * 100) : 100;
+      }
+
+      const wpm = Math.round((analysedWords.length / durationSec) * 60);
+      const fillersPerMin = Number(((fillerCount / durationSec) * 60).toFixed(1));
+      const eyeContactPct = state.faceSamples.length
+        ? Math.round((state.faceSamples.filter((f) => f.eyeContact).length / state.faceSamples.length) * 100)
+        : 0;
+      const exprMatchPct = keyWordTotal ? Math.round((keyWordMatched / keyWordTotal) * 100) : eyeContactPct;
+      const pitchLabel = computePitchLabel(state.pitchSamples);
+
+      // Generate Top 3 fixes
+      const fixes = [];
+      if (wpm < 120) fixes.push(`Increase your pace from ${wpm} WPM toward 120–160 WPM for natural energy.`);
+      else if (wpm > 160) fixes.push(`Slow down slightly from ${wpm} WPM into the 120–160 WPM clarity zone.`);
+      if (fillerCount > 0) fixes.push(`Cut filler words (${fillerCount} detected, ${fillersPerMin}/min) by pausing silently for half a second instead.`);
+      if (eyeContactPct < 80) fixes.push(`Keep your eyes and head within ±15° of the lens more consistently (currently ${eyeContactPct}%).`);
+      if (exprMatchPct < 75) fixes.push(`Match your facial expression to key emotional words (currently ${exprMatchPct}% match).`);
+      if (state.longPauses > 0) fixes.push(`Reduce long pauses over 2 seconds (${state.longPauses} detected) using quick mental bullet points.`);
+      while (fixes.length < 3) fixes.push(`Maintain your ${pitchLabel.toLowerCase()} vocal variety and review highlighted words below.`);
+
+      state.lastResult = {
+        date: new Date().toISOString(),
+        goal: state.goal,
+        prompt: $("scriptTextarea").value.trim().slice(0, 90),
+        durationSec: Math.round(durationSec),
+        wpm,
+        fillerCount,
+        fillersPerMin,
+        longPauses: state.longPauses,
+        scriptAccuracy,
+        eyeContactPct,
+        exprMatchPct,
+        pitchLabel,
+        fixes: fixes.slice(0, 3),
+        analysedWords,
+        missedWords: missedWords.slice(0, 12)
+      };
+
+      // Save scores & transcript only (never video)
+      const hist = loadHistory();
+      hist.unshift({
+        date: state.lastResult.date,
+        goal: state.lastResult.goal,
+        prompt: state.lastResult.prompt,
+        wpm,
+        fillersPerMin,
+        longPauses: state.longPauses,
+        scriptAccuracy,
+        eyeContactPct,
+        exprMatchPct
+      });
+      saveHistory(hist);
+
+      stopCameraAndAudio();
+      $("btnStopRec").disabled = false;
+      $("navResultsBtn").classList.remove("hidden");
+      renderResults();
+      switchView("results");
+    }
+
+    function renderResults() {
+      const r = state.lastResult;
+      if (!r) return;
+      $("resultsMeta").textContent = `${r.goal} · ${r.durationSec}s recording · Pitch variety: ${r.pitchLabel}`;
+      $("playbackVideo").src = state.videoUrl;
+
+      const cards = [
+        { title: "Pace", val: `${r.wpm} WPM`, target: "Target: 120–160 WPM", desc: r.wpm >= 120 && r.wpm <= 160 ? "Clear, natural speaking speed." : r.wpm < 120 ? "A bit slow—bring up energy slightly." : "Slightly fast—pause between ideas." },
+        { title: "Filler words", val: `${r.fillerCount} (${r.fillersPerMin}/min)`, target: "Target: under 2/min", desc: r.fillerCount === 0 ? "Clean delivery with zero fillers." : "Replace um/uh/like with calm pauses." },
+        { title: "Long pauses (>2s)", val: `${r.longPauses}`, target: "Target: 0–1", desc: r.longPauses <= 1 ? "Smooth flow without awkward gaps." : "Keep brief notes nearby to avoid stalls." },
+        { title: "Script accuracy", val: r.scriptAccuracy === null ? "N/A" : `${r.scriptAccuracy}%`, target: "Target: 90%+", desc: r.scriptAccuracy === null ? "Free-speaking mode (no script diff)." : "Share of script words matched clearly." },
+        { title: "Eye contact", val: `${r.eyeContactPct}%`, target: "Target: 85%+", desc: "Time with gaze + head within ±15° of lens." },
+        { title: "Expression match", val: `${r.exprMatchPct}%`, target: "Target: 80%+", desc: "Smile & brows matched key word tone." }
+      ];
+
+      const grid = $("reportCardsGrid");
+      grid.innerHTML = "";
+      cards.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "surface-card rounded-xl border border-slate-200 bg-white p-4";
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-semibold">${c.title}</span>
+            <span class="text-emerald-700 font-medium">${c.target}</span>
+          </div>
+          <div class="mt-1 text-2xl font-bold text-blue-900">${c.val}</div>
+          <p class="mt-1 text-xs text-slate-600">${c.desc}</p>
+        `;
+        grid.appendChild(div);
+      });
+
+      const fixesList = $("topFixesList");
+      fixesList.innerHTML = "";
+      r.fixes.forEach((f) => {
+        const li = document.createElement("li");
+        li.textContent = f;
+        fixesList.appendChild(li);
+      });
+
+      const box = $("wordChipsBox");
+      box.innerHTML = "";
+      if (!r.analysedWords.length) {
+        box.innerHTML = `<p class="text-sm text-slate-500">No transcript words were captured. Check your microphone and try in Chrome or Edge.</p>`;
+      } else {
+        r.analysedWords.forEach((w) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const styleMap = {
+            good: "border-emerald-300 bg-emerald-50 text-emerald-900",
+            improve: "border-amber-300 bg-amber-50 text-amber-900",
+            filler: "border-purple-300 bg-purple-50 text-purple-900"
+          };
+          const iconMap = { good: "check", improve: "alert-triangle", filler: "message-circle" };
+          const labelMap = { good: "Good", improve: "Improve", filler: "Filler" };
+
+          btn.className = `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 ${styleMap[w.status]}`;
+          btn.innerHTML = `<i data-lucide="${iconMap[w.status]}" class="h-3.5 w-3.5"></i><span>${w.word}</span><span class="sr-only">(${labelMap[w.status]})</span>`;
+          btn.addEventListener("click", () => {
+            const vid = $("playbackVideo");
+            vid.currentTime = Math.max(0, w.t - 0.15);
+            vid.play().catch(() => {});
+            inspectWord(w);
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      // Show missed script words
+      r.missedWords.forEach((mw) => {
+        const sp = document.createElement("span");
+        sp.className = "inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 line-through";
+        sp.innerHTML = `<i data-lucide="minus-circle" class="h-3 w-3"></i><span>${mw}</span>`;
+        box.appendChild(sp);
+      });
+
+      if (r.analysedWords.length) {
+        inspectWord(r.analysedWords.find((x) => x.status !== "good") || r.analysedWords[0]);
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function inspectWord(w) {
+      state.selectedWordClean = w.clean;
+      $("wordInspector").classList.remove("hidden");
+      $("inspWord").textContent = `"${w.word}"`;
+      $("inspTime").textContent = `at ${w.t.toFixed(1)}s`;
+      $("inspSmileYou").textContent = `${w.face.smile}%`;
+      $("inspSmileTarget").textContent = `Target: ${w.targetRange.smile.min}–${w.targetRange.smile.max}%`;
+      $("inspBrowYou").textContent = `${w.face.brow}%`;
+      $("inspBrowTarget").textContent = `Target: ${w.targetRange.brow.min}–${w.targetRange.brow.max}%`;
+      $("inspEyeYou").textContent = w.face.eyeContact ? "Direct" : "Off-lens";
+      $("inspStress").textContent = w.stress;
+      $("inspTip").textContent = w.tip;
+    }
+
+    function speakSingle(rate) {
+      if (!state.selectedWordClean || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(state.selectedWordClean);
+      u.lang = "en-US";
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    $("btnInspListen").addEventListener("click", () => speakSingle(1.0));
+    $("btnInspSlow").addEventListener("click", () => speakSingle(0.75));
+
+    $("btnTryAgain").addEventListener("click", () => {
+      switchView("practice");
+      $("practiceStep1").classList.add("hidden");
+      $("practiceStage").classList.remove("hidden");
+      setStepBadges(2);
+    });
+
+    $("btnNextPrompt").addEventListener("click", () => {
+      const list = PROMPT_LIBRARY[state.goal];
+      state.promptIdx = (state.promptIdx + 1) % list.length;
+      renderPromptOptions();
+      switchView("practice");
+      $("practiceStage").classList.add("hidden");
+      $("practiceStep1").classList.remove("hidden");
+      setStepBadges(1);
+    });
+
+    $("btnDownloadVideo").addEventListener("click", () => {
+      if (!state.videoUrl) return;
+      const a = document.createElement("a");
+      a.href = state.videoUrl;
+      a.download = `speakcoach-${Date.now()}.webm`;
+      a.click();
+    });
+
+    // ==================== PROGRESS PAGE & CHART ====================
+    function renderProgress() {
+      const hist = loadHistory();
+      const uniqueDays = new Set(hist.map((h) => h.date.slice(0, 10)));
+      $("streakValue").textContent = `${uniqueDays.size} ${uniqueDays.size === 1 ? "day" : "days"}`;
+
+      const listEl = $("historyList");
+      listEl.innerHTML = "";
+      if (!hist.length) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500">No sessions yet. Complete your first practice session to see your trends here.</p>`;
+      } else {
+        hist.forEach((h) => {
+          const row = document.createElement("div");
+          row.className = "surface-soft rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+          row.innerHTML = `
+            <div>
+              <div class="font-semibold">${h.goal} · <span class="text-xs font-normal text-slate-500">${new Date(h.date).toLocaleDateString()}</span></div>
+              <div class="text-xs text-slate-600">${h.prompt}...</div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold">
+              <span class="rounded-lg bg-white border border-slate-200 px-2 py-1">${h.wpm} WPM</span>
+              <span class="rounded-lg bg-white border border-slate-200 px-2 py-1">Fillers: ${h.fillersPerMin}/m</span>
+              <span class="rounded-lg bg-white border border-slate-200 px-2 py-1">Eye: ${h.eyeContactPct}%</span>
+              <span class="rounded-lg bg-white border border-slate-200 px-2 py-1">Expr: ${h.exprMatchPct}%</span>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      const ctx = $("progressChart").getContext("2d");
+      if (state.chartInstance) state.chartInstance.destroy();
+      const ordered = [...hist].reverse();
+      state.chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ordered.length ? ordered.map((_, i) => `Session ${i + 1}`) : ["No data"],
+          datasets: [
+            { label: "Pace (WPM)", data: ordered.map((x) => x.wpm), borderColor: "#1e40af", tension: 0.3 },
+            { label: "Eye Contact (%)", data: ordered.map((x) => x.eyeContactPct), borderColor: "#059669", tension: 0.3 },
+            { label: "Fillers / min", data: ordered.map((x) => x.fillersPerMin), borderColor: "#d97706", tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    }
+
+    $("btnClearHistory").addEventListener("click", () => {
+      saveHistory([]);
+      renderProgress();
+      showToast("Local session history cleared.");
+    });
+
+    // Init
+    renderGoals();
+    renderPromptOptions();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
