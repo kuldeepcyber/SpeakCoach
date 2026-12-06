@@ -48,7 +48,25 @@
     body.dark-mode .border-slate-300 { border-color: #334155 !important; }
     body.dark-mode input,
     body.dark-mode textarea,
-    body.dark-mode select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    body.dark-mode select,
+    body.dark-mode option { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    body.dark-mode .hero-mirror-card {
+      background: rgba(15, 23, 42, 0.72) !important;
+      background-image: none !important;
+      border-color: rgba(56, 189, 248, 0.3) !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .mirror-inner-box {
+      background: rgba(30, 41, 59, 0.85) !important;
+      border-color: rgba(148, 163, 184, 0.25) !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .bg-blue-100 { background-color: #1e3a8a !important; color: #dbeafe !important; }
+    body.dark-mode .text-purple-900,
+    body.dark-mode .text-purple-800 { color: #e9d5ff !important; }
+    body.dark-mode .border-blue-200,
+    body.dark-mode .border-emerald-200,
+    body.dark-mode .border-amber-200 { border-color: rgba(148, 163, 184, 0.25) !important; }
 
     #liveVideo { transform: scaleX(-1); }
     .avatar-nod { transform: translateY(5px) scale(1.03); }
@@ -332,10 +350,10 @@
         </div>
         <!-- Animated Visual Preview Card in Hero -->
         <div class="lg:col-span-4 hero-reveal-delay">
-          <div class="surface-soft rounded-2xl border border-blue-200/70 bg-gradient-to-br from-blue-50/90 to-cyan-50/70 p-5 space-y-4">
+          <div class="hero-mirror-card rounded-2xl border border-blue-200/70 bg-gradient-to-br from-blue-50/90 to-cyan-50/70 p-5 space-y-4">
             <div class="flex items-center justify-between text-xs font-semibold text-blue-900">
               <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>Live AI Mirror</span>
-              <span class="rounded-full bg-white/80 px-2 py-0.5 text-blue-800">138 WPM</span>
+              <span class="mirror-inner-box rounded-full bg-white/80 px-2 py-0.5 text-blue-800">138 WPM</span>
             </div>
             <div class="flex items-center justify-center gap-1.5 h-12" aria-hidden="true">
               <span class="wave-bar h-6" style="animation-delay:0s"></span>
@@ -348,11 +366,11 @@
               <span class="wave-bar h-5" style="animation-delay:1.05s"></span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-center text-xs">
-              <div class="rounded-xl bg-white/85 p-2 border border-slate-200/70">
+              <div class="mirror-inner-box rounded-xl bg-white/85 p-2 border border-slate-200/70">
                 <div class="text-slate-500">Eye Contact</div>
                 <div class="font-bold text-emerald-700 text-sm">92%</div>
               </div>
-              <div class="rounded-xl bg-white/85 p-2 border border-slate-200/70">
+              <div class="mirror-inner-box rounded-xl bg-white/85 p-2 border border-slate-200/70">
                 <div class="text-slate-500">Expression</div>
                 <div class="font-bold text-blue-800 text-sm">Matched</div>
               </div>
@@ -1259,51 +1277,46 @@
         );
       }
 
-      // Male: strictly prefer genuine male Indian voice, then male English voice, avoiding female voices
-      return (
-        indian.find((v) => maleRe.test(v.name)) ||
-        allEn.find((v) => maleRe.test(v.name)) ||
-        indian.find((v) => !femaleRe.test(v.name)) ||
-        allEn.find((v) => !femaleRe.test(v.name)) ||
-        indian[0] ||
-        allEn[0]
-      );
+      // Male: strictly pick a confirmed Male voice (Indian male first, then English male) — NEVER default to an unlabeled female Android en-IN voice
+      const strictMale =
+        indian.find((v) => maleRe.test(v.name) && !femaleRe.test(v.name)) ||
+        allEn.find((v) => maleRe.test(v.name) && !femaleRe.test(v.name));
+      if (strictMale) return strictMale;
+
+      // Secondary: try any non-female voice whose name differs from the default female voice
+      const nonFemale = allEn.find((v) => !femaleRe.test(v.name) && !/google\s+us\s+english$/i.test(v.name) && !/english\s+india/i.test(v.name));
+      return nonFemale || allEn[allEn.length - 1] || allEn[0];
     }
 
-    const DESI_ACCENT_PRESETS = {
-      "preset:desi-village-slow":   { label: "Desi Village Learner (Extra Slow & Clear)", lang: "en-IN", gender: "male",   pitch: 0.92, rateMult: 0.82, studioRate: 0.82, pauseMs: 520 },
-      "preset:desi-north-male":     { label: "Desi North Indian Male (UP/Bihar Tone)",    lang: "en-IN", gender: "male",   pitch: 0.84, rateMult: 0.88, studioRate: 0.90, pauseMs: 440 },
-      "preset:desi-north-female":   { label: "Desi North Indian Female (Warm Teacher)",   lang: "en-IN", gender: "female", pitch: 1.12, rateMult: 0.86, studioRate: 0.88, pauseMs: 440 },
-      "preset:desi-hinglish-casual":{ label: "Desi Everyday Conversational (Friendly)",   lang: "en-IN", gender: "male",   pitch: 0.96, rateMult: 0.94, studioRate: 0.96, pauseMs: 380 },
-      "preset:desi-south-clear":    { label: "Desi South Indian Crisp Articulation",      lang: "en-IN", gender: "female", pitch: 1.02, rateMult: 0.90, studioRate: 0.92, pauseMs: 400 },
-      "preset:desi-mentor-deep":    { label: "Desi Mentor / Narrator (Deep & Calm)",      lang: "en-IN", gender: "male",   pitch: 0.80, rateMult: 0.85, studioRate: 0.86, pauseMs: 480 }
+    const VOICE_STYLE_PRESETS = {
+      "preset:clear-slow": { label: "Clear Slow Coach (0.80x · Long Pauses)", rateMult: 0.82, studioRate: 0.82, pauseMs: 560 },
+      "preset:natural":    { label: "Conversational Pace (1.0x · Smooth)",    rateMult: 1.00, studioRate: 1.00, pauseMs: 260 }
     };
 
     function populateVoiceDropdown() {
       const sel = $("libVoiceSelect");
       if (!sel) return;
       const prev = sel.value;
-      sel.innerHTML = `<option value="">Auto (Best Indian ${state.demoGender === "female" ? "Female" : "Male"})</option>`;
+      const gLabel = state.demoGender === "female" ? "Female" : "Male";
+      sel.innerHTML = `<option value="">Auto — Best ${gLabel} Voice</option>`;
 
-      const grpDesi = document.createElement("optgroup");
-      grpDesi.label = "Desi & Village Indian English Presets";
-      Object.entries(DESI_ACCENT_PRESETS).forEach(([val, cfg]) => {
+      const grpStyle = document.createElement("optgroup");
+      grpStyle.label = "Speaking Pace Styles";
+      Object.entries(VOICE_STYLE_PRESETS).forEach(([val, cfg]) => {
         const opt = document.createElement("option");
         opt.value = val;
         opt.textContent = cfg.label;
-        grpDesi.appendChild(opt);
+        grpStyle.appendChild(opt);
       });
-      sel.appendChild(grpDesi);
+      sel.appendChild(grpStyle);
 
       if ("speechSynthesis" in window) {
         const voices = window.speechSynthesis.getVoices() || [];
-        const indian = voices.filter((v) => /en[-_]IN|hi[-_]IN/i.test(v.lang) || /india|hindi/i.test(v.name));
-        const eng = voices.filter((v) => /^en/i.test(v.lang) && !indian.includes(v));
-        const ordered = [...indian, ...eng];
-        if (ordered.length) {
+        const eng = voices.filter((v) => /^en/i.test(v.lang));
+        if (eng.length) {
           const grpDev = document.createElement("optgroup");
-          grpDev.label = "Device Installed Voices";
-          ordered.forEach((v) => {
+          grpDev.label = "Device Voices (Manual Override)";
+          eng.forEach((v) => {
             const opt = document.createElement("option");
             opt.value = v.name;
             opt.textContent = `${v.name} (${v.lang})`;
@@ -1321,25 +1334,20 @@
       const chosen = sel ? sel.value : "";
       const voices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
 
-      if (chosen && DESI_ACCENT_PRESETS[chosen]) {
-        const cfg = DESI_ACCENT_PRESETS[chosen];
+      const v = (chosen && !VOICE_STYLE_PRESETS[chosen])
+        ? voices.find((x) => x.name === chosen) || pickIndianVoice(gender)
+        : pickIndianVoice(gender);
+
+      if (v) {
+        u.voice = v;
+        u.lang = v.lang || "en-IN";
+      } else {
         u.lang = "en-IN";
-        u.pitch = cfg.pitch;
-        u.rate = Math.max(0.55, Math.min(1.2, rate * cfg.rateMult));
-        const indianVoice = pickIndianVoice(cfg.gender || gender) || voices.find((v) => /^en/i.test(v.lang));
-        if (indianVoice) u.voice = indianVoice;
-        return u;
       }
 
-      u.lang = "en-IN";
-      u.rate = rate;
+      const styleCfg = VOICE_STYLE_PRESETS[chosen];
+      u.rate = styleCfg ? Math.max(0.55, Math.min(1.25, rate * styleCfg.rateMult)) : rate;
       u.pitch = gender === "female" ? 1.15 : 0.72;
-      if (chosen) {
-        const match = voices.find((v) => v.name === chosen);
-        if (match) { u.voice = match; return u; }
-      }
-      const v = pickIndianVoice(gender);
-      if (v) u.voice = v;
       return u;
     }
 
@@ -1538,10 +1546,14 @@
     const STUDIO_AUDIO_FILES = {
       "daily-1:male":   "audio/" + "daily_1_male.mp3",
       "daily-1:female": "audio/" + "daily_1_female.mp3",
-      "daily-2:male":   "audio/" + "daily_2_desi_male.mp3",
+      "daily-2:male":   "audio/" + "daily_2_male.mp3",
+      "daily-2:female": "audio/" + "daily_2_female.mp3",
       "job-1:male":     "audio/" + "job_1_male.mp3",
+      "job-1:female":   "audio/" + "job_1_female.mp3",
+      "narr-1:male":    "audio/" + "narr_1_male.mp3",
       "narr-1:female":  "audio/" + "narr_1_female.mp3",
-      "narr-2:female":  "audio/" + "narr_2_desi_female.mp3"
+      "narr-2:male":    "audio/" + "narr_2_male.mp3",
+      "narr-2:female":  "audio/" + "narr_2_female.mp3"
     };
 
     function getStudioAudioPath() {
@@ -1620,7 +1632,7 @@
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-sm">${clip.title}</span>
-            <span class="text-xs text-slate-500">${clip.duration}</span>
+            <span class="text-xs ${STUDIO_AUDIO_FILES[clip.id + ':male'] ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">${STUDIO_AUDIO_FILES[clip.id + ':male'] ? 'Studio M/F · ' : ''}${clip.duration}</span>
           </div>
           <p class="mt-1 text-xs text-slate-600">Key words: ${clip.focus}</p>
         `;
@@ -1694,15 +1706,9 @@
     $("libVoiceSelect").addEventListener("change", () => {
       stopLibDemo();
       const val = $("libVoiceSelect").value;
-      const cfg = DESI_ACCENT_PRESETS[val];
-      if (cfg && cfg.gender) {
-        state.demoGender = cfg.gender;
-        updateAvatarGenderAppearance();
-      }
+      const cfg = VOICE_STYLE_PRESETS[val];
       updateStudioBadge();
-      if (cfg) {
-        showToast(`Selected: ${cfg.label}`);
-      }
+      if (cfg) showToast(`Pace style: ${cfg.label}`);
     });
 
     $("btnLibPlay").addEventListener("click", () => {
@@ -1752,7 +1758,7 @@
       highlightAt(0);
 
       const chosenVoiceVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
-      const presetCfg = DESI_ACCENT_PRESETS[chosenVoiceVal] || null;
+      const presetCfg = VOICE_STYLE_PRESETS[chosenVoiceVal] || null;
       // Use smooth zero-robotic Studio MP3 whenever available for this clip (adjusted to the selected Desi pace!)
       const studioSrc = (!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null;
       const audioEl = $("studioAudioEl");
@@ -1780,7 +1786,7 @@
             const u = createIndianUtterance(phrase, state.demoGender, rate);
             u.onend = () => {
               clearInterval(state.libDemoTimer);
-              if (!$("btnLibStop").classList.contains("hidden")) state.libDemoTimer = setTimeout(playNextPhrase, 420);
+              if (!$("btnLibStop").classList.contains("hidden")) state.libDemoTimer = setTimeout(playNextPhrase, presetCfg ? presetCfg.pauseMs : 420);
             };
             u.onerror = () => { clearInterval(state.libDemoTimer); stopLibDemo(); };
             window.speechSynthesis.speak(u);
