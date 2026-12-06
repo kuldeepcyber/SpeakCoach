@@ -1243,18 +1243,30 @@
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       const indian = voices.filter((v) => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name));
-      const pool = indian.length ? indian : voices.filter((v) => /^en/i.test(v.lang));
-      if (!pool.length) return null;
+      const allEn = voices.filter((v) => /^en/i.test(v.lang));
+      if (!allEn.length) return null;
+
+      const femaleRe = /female|heera|neerja|veena|aditi|raveena|priya|samantha|zira|hazel|susan|linda|karen|moira|tessa|en-in-x-ena|en-in-x-enc|en-in-x-ahp/i;
+      const maleRe = /\bmale\b|ravi|rishi|prabhat|madhur|hemant|daniel|david|alex|james|mark|george|arthur|thomas|en-in-x-end|en-in-x-ene|en-in-x-cfd/i;
 
       if (gender === "female") {
         return (
-          pool.find((v) => /female|heera|neerja|veena|aditi|raveena|priya|samantha|zira/i.test(v.name)) ||
-          pool[pool.length > 1 ? 1 : 0]
+          indian.find((v) => femaleRe.test(v.name)) ||
+          indian.find((v) => !maleRe.test(v.name)) ||
+          allEn.find((v) => femaleRe.test(v.name)) ||
+          indian[0] ||
+          allEn[0]
         );
       }
+
+      // Male: strictly prefer genuine male Indian voice, then male English voice, avoiding female voices
       return (
-        pool.find((v) => /male|ravi|rishi|prabhat|madhur|daniel|david|alex/i.test(v.name)) ||
-        pool[0]
+        indian.find((v) => maleRe.test(v.name)) ||
+        allEn.find((v) => maleRe.test(v.name)) ||
+        indian.find((v) => !femaleRe.test(v.name)) ||
+        allEn.find((v) => !femaleRe.test(v.name)) ||
+        indian[0] ||
+        allEn[0]
       );
     }
 
@@ -1321,7 +1333,7 @@
 
       u.lang = "en-IN";
       u.rate = rate;
-      u.pitch = gender === "female" ? 1.08 : 0.85;
+      u.pitch = gender === "female" ? 1.15 : 0.72;
       if (chosen) {
         const match = voices.find((v) => v.name === chosen);
         if (match) { u.voice = match; return u; }
@@ -1420,7 +1432,11 @@
       $("btnStopRec").classList.add("hidden");
     }
 
-    function switchView(target) {
+    function switchView(target, fromPopState = false) {
+      const validViews = ["landing", "demos", "practice", "results", "progress"];
+      if (!validViews.includes(target)) target = "landing";
+      if (target === "results" && !state.lastResult) target = "practice";
+
       if (state.view === "practice" && target !== "practice") {
         stopCameraAndAudio();
         stopPracticeDemo();
@@ -1428,8 +1444,10 @@
       if (state.view === "demos" && target !== "demos") {
         stopLibDemo();
       }
+
+      const prevView = state.view;
       state.view = target;
-      ["landing", "demos", "practice", "results", "progress"].forEach((v) => {
+      validViews.forEach((v) => {
         $("view-" + v).classList.toggle("hidden", v !== target);
       });
       document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -1437,9 +1455,23 @@
         btn.classList.toggle("bg-blue-50", active);
         btn.classList.toggle("text-blue-900", active);
       });
+
+      if (!fromPopState && prevView !== target) {
+        try {
+          window.history.pushState({ view: target }, "", "#" + target);
+        } catch (e) {}
+      }
+
       if (target === "progress") renderProgress();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    // Handle Android / Browser Back button cleanly without closing the website
+    window.addEventListener("popstate", (e) => {
+      const hashView = (window.location.hash || "").replace("#", "");
+      const target = e.state?.view || (["landing", "demos", "practice", "results", "progress"].includes(hashView) ? hashView : "landing");
+      switchView(target, true);
+    });
 
     $("navLogo").addEventListener("click", () => switchView("landing"));
     $("heroStartBtn").addEventListener("click", () => switchView("practice"));
@@ -1641,16 +1673,22 @@
     }
 
     $("btnVoiceMale").addEventListener("click", () => {
+      stopLibDemo();
       state.demoGender = "male";
+      if ($("libVoiceSelect")) $("libVoiceSelect").value = "";
       updateAvatarGenderAppearance();
       populateVoiceDropdown();
       updateStudioBadge();
+      showToast("Voice switched to Indian Male");
     });
     $("btnVoiceFemale").addEventListener("click", () => {
+      stopLibDemo();
       state.demoGender = "female";
+      if ($("libVoiceSelect")) $("libVoiceSelect").value = "";
       updateAvatarGenderAppearance();
       populateVoiceDropdown();
       updateStudioBadge();
+      showToast("Voice switched to Indian Female");
     });
     $("btnLibStop").addEventListener("click", stopLibDemo);
     $("libVoiceSelect").addEventListener("change", () => {
@@ -2780,6 +2818,12 @@
     renderPromptOptions();
     renderDemoLibrary();
     populateVoiceDropdown();
+    try {
+      const startHash = (window.location.hash || "").replace("#", "");
+      const initialView = ["landing", "demos", "practice", "progress"].includes(startHash) ? startHash : "landing";
+      window.history.replaceState({ view: initialView }, "", "#" + initialView);
+      if (initialView !== "landing") switchView(initialView, true);
+    } catch (e) {}
     if (window.lucide) window.lucide.createIcons();
   </script>
 </body>
