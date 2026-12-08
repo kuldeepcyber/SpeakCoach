@@ -620,13 +620,13 @@
                 </svg>
               </div>
 
-              <div class="mt-2 min-h-[3.75rem] sm:min-h-[2.25rem] flex flex-wrap items-center justify-center content-center gap-2 text-xs">
-                <span id="libMoodBadge" class="max-w-[220px] truncate rounded-full bg-blue-600/30 border border-blue-400 px-3 py-1 font-semibold text-blue-100">Ready to play</span>
-                <span id="libSmileBadge" class="whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Smile: 10–30%</span>
-                <span id="libBrowBadge" class="whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Eyebrow: 10–25%</span>
-                <span id="libStressBadge" class="max-w-[200px] truncate whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-amber-300">Eye contact: Direct</span>
+              <div class="mt-2 grid grid-cols-2 gap-1.5 max-w-md mx-auto text-xs">
+                <span id="libMoodBadge" class="h-7 px-2.5 flex items-center justify-center truncate rounded-full bg-blue-600/30 border border-blue-400 font-semibold text-blue-100">Ready to play</span>
+                <span id="libStressBadge" class="h-7 px-2.5 flex items-center justify-center truncate rounded-lg bg-slate-800 font-mono text-amber-300">Eye contact: Direct</span>
+                <span id="libSmileBadge" class="h-7 px-2.5 flex items-center justify-center truncate rounded-lg bg-slate-800 text-slate-200">Smile: 10–30%</span>
+                <span id="libBrowBadge" class="h-7 px-2.5 flex items-center justify-center truncate rounded-lg bg-slate-800 text-slate-200">Eyebrow: 10–25%</span>
               </div>
-              <p id="libLiveTip" class="mt-2 text-xs text-slate-300 h-10 flex items-center justify-center overflow-hidden leading-snug px-2">Tap Play Session to watch the animated Indian English delivery word by word.</p>
+              <p id="libLiveTip" class="mt-2 text-xs text-slate-300 h-10 max-h-10 flex items-center justify-center overflow-hidden leading-snug px-2">Tap Play Session to watch the animated Indian English delivery word by word.</p>
 
               <!-- Interactive Demo Timeline Scrubber -->
               <div class="mt-2 pt-2.5 border-t border-slate-800/80 flex items-center gap-2.5 text-[11px] text-slate-300">
@@ -639,13 +639,13 @@
             <!-- Controls & Voice Pace Config -->
             <div class="space-y-3">
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btnLibPlay" type="button" class="inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">
+                <button id="btnLibPlay" type="button" class="w-44 justify-center inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">
                   <i data-lucide="play" class="h-4 w-4"></i>
                   <span>Play Demo Session</span>
                 </button>
-                <button id="btnLibStop" type="button" class="hidden inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+                <button id="btnLibStop" type="button" class="hidden w-44 justify-center inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
                   <i data-lucide="square" class="h-4 w-4"></i>
-                  <span>Stop</span>
+                  <span>Stop Session</span>
                 </button>
                 <select id="libRateSelect" aria-label="Demo speed" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
                   <option value="0.78" selected>Slow Clear Narrator (0.78x)</option>
@@ -683,7 +683,7 @@
                 <span class="font-semibold uppercase tracking-wide">Interactive Teleprompter</span>
                 <span>Tap any word to jump to that moment &amp; watch how it's spoken</span>
               </div>
-              <div id="libKaraokeBox" class="surface-soft h-52 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm sm:text-base leading-relaxed flex flex-wrap content-start gap-1"></div>
+              <div id="libKaraokeBox" class="surface-soft relative h-56 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm sm:text-base leading-relaxed flex flex-wrap content-start gap-1"></div>
             </div>
           </div>
         </div>
@@ -1384,21 +1384,11 @@
       const sel = $("libVoiceSelect");
       if (!sel) return;
       const prev = sel.value;
-      const defaultKey = state.demoGender === "female" ? "indian:female" : "indian:male";
+      const activeKey = `mp3:${state.activeDemoId}:${state.demoGender}`;
       sel.innerHTML = "";
 
-      const grpIndian = document.createElement("optgroup");
-      grpIndian.label = "Indian English Studio Profiles";
-      ["indian:male", "indian:female"].forEach((key) => {
-        const opt = document.createElement("option");
-        opt.value = key;
-        opt.textContent = VOICE_STYLE_PRESETS[key].label;
-        grpIndian.appendChild(opt);
-      });
-      sel.appendChild(grpIndian);
-
       const grpStudioMp3 = document.createElement("optgroup");
-      grpStudioMp3.label = "All 10 Studio Indian MP3 Tracks";
+      grpStudioMp3.label = "Studio Indian English Voices (10 MP3 Tracks)";
       Object.entries(STUDIO_MP3_TRACKS).forEach(([key, track]) => {
         const opt = document.createElement("option");
         opt.value = key;
@@ -1407,53 +1397,10 @@
       });
       sel.appendChild(grpStudioMp3);
 
-      const grpStyle = document.createElement("optgroup");
-      grpStyle.label = "Speaking Pace Styles";
-      ["preset:clear-slow", "preset:natural"].forEach((key) => {
-        const opt = document.createElement("option");
-        opt.value = key;
-        opt.textContent = VOICE_STYLE_PRESETS[key].label;
-        grpStyle.appendChild(opt);
-      });
-      sel.appendChild(grpStyle);
-
-      if ("speechSynthesis" in window) {
-        const voices = window.speechSynthesis.getVoices() || [];
-        const indianVoices = voices.filter((v) => isIndianEnglishVoice(v) || isHindiIndianVoice(v));
-        const otherEng = voices.filter((v) => /^en/i.test(v.lang) && !isIndianEnglishVoice(v) && !isHindiIndianVoice(v));
-
-        if (indianVoices.length) {
-          const grpInDev = document.createElement("optgroup");
-          grpInDev.label = "Indian Device Voices (en-IN / hi-IN)";
-          indianVoices.forEach((v) => {
-            const opt = document.createElement("option");
-            opt.value = v.name;
-            const gTag = (INDIAN_MALE_RE.test(v.name) && !INDIAN_FEMALE_RE.test(v.name))
-              ? "Male"
-              : (INDIAN_FEMALE_RE.test(v.name) ? "Female" : "Indian");
-            opt.textContent = `${v.name} [${gTag} · ${v.lang}]`;
-            grpInDev.appendChild(opt);
-          });
-          sel.appendChild(grpInDev);
-        }
-
-        if (otherEng.length) {
-          const grpDev = document.createElement("optgroup");
-          grpDev.label = "Other English Voices (Manual Override)";
-          otherEng.forEach((v) => {
-            const opt = document.createElement("option");
-            opt.value = v.name;
-            opt.textContent = `${v.name} (${v.lang})`;
-            grpDev.appendChild(opt);
-          });
-          sel.appendChild(grpDev);
-        }
-      }
-
-      if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+      if (STUDIO_MP3_TRACKS[activeKey]) {
+        sel.value = activeKey;
+      } else if (prev && STUDIO_MP3_TRACKS[prev]) {
         sel.value = prev;
-      } else {
-        sel.value = defaultKey;
       }
       updateStudioBadge();
     }
@@ -1749,14 +1696,15 @@
 
     function scrollKaraokeContainerOnly(container, el) {
       if (!container || !el) return;
+      // Because #libKaraokeBox has position:relative, el.offsetTop is strictly inside container
       const cTop = container.scrollTop;
       const cBottom = cTop + container.clientHeight;
-      const elTop = el.offsetTop - container.offsetTop;
+      const elTop = el.offsetTop;
       const elBottom = elTop + el.offsetHeight;
-      if (elTop < cTop + 8) {
-        container.scrollTop = Math.max(0, elTop - 16);
-      } else if (elBottom > cBottom - 8) {
-        container.scrollTop = Math.max(0, elBottom - container.clientHeight + 24);
+      if (elTop < cTop + 6) {
+        container.scrollTop = Math.max(0, elTop - 12);
+      } else if (elBottom > cBottom - 6) {
+        container.scrollTop = Math.max(0, elBottom - container.clientHeight + 16);
       }
     }
 
@@ -1818,6 +1766,7 @@
       }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       $("btnLibStop").classList.add("hidden");
+      $("btnLibPlay").classList.remove("hidden");
       $("btnLibPlay").disabled = false;
       setLibAvatarPose("neutral", false);
       if (keepCompletedState) {
@@ -1879,6 +1828,7 @@
       const timings = buildWordTimings(words, rate);
       state.libWordTimings = timings;
 
+      $("btnLibPlay").classList.add("hidden");
       $("btnLibPlay").disabled = true;
       $("btnLibStop").classList.remove("hidden");
 
@@ -2149,13 +2099,18 @@
         const clean = w.toLowerCase().replace(/[^a-z']/g, "");
         sp.className = KEYWORD_COACHING[clean] ? "demo-word-btn is-keyword" : "demo-word-btn";
         sp.title = `Jump to "${w}" and watch how it is spoken`;
-        sp.addEventListener("click", () => {
+        sp.addEventListener("click", (e) => {
+          e.currentTarget.blur();
           // Jump directly to this word's time sequence and play from here (works before, during, or after demo completes)
           playLibDemoFromWord(idx);
         });
         kBox.appendChild(sp);
       });
       updateAvatarGenderAppearance();
+      const matchingKey = `mp3:${state.activeDemoId}:${state.demoGender}`;
+      if ($("libVoiceSelect") && STUDIO_MP3_TRACKS[matchingKey]) {
+        $("libVoiceSelect").value = matchingKey;
+      }
       updateStudioBadge();
     }
 
@@ -2163,17 +2118,19 @@
       stopLibDemo(false);
       state.demoGender = "male";
       updateAvatarGenderAppearance();
-      if ($("libVoiceSelect")) $("libVoiceSelect").value = "indian:male";
+      const key = `mp3:${state.activeDemoId}:male`;
+      if ($("libVoiceSelect") && STUDIO_MP3_TRACKS[key]) $("libVoiceSelect").value = key;
       updateStudioBadge();
-      showToast("Voice switched to Indian Male (en-IN)");
+      showToast("Voice switched to Studio Indian Male (MP3)");
     });
     $("btnVoiceFemale").addEventListener("click", () => {
       stopLibDemo(false);
       state.demoGender = "female";
       updateAvatarGenderAppearance();
-      if ($("libVoiceSelect")) $("libVoiceSelect").value = "indian:female";
+      const key = `mp3:${state.activeDemoId}:female`;
+      if ($("libVoiceSelect") && STUDIO_MP3_TRACKS[key]) $("libVoiceSelect").value = key;
       updateStudioBadge();
-      showToast("Voice switched to Indian Female (en-IN)");
+      showToast("Voice switched to Studio Indian Female (MP3)");
     });
     $("btnLibStop").addEventListener("click", () => stopLibDemo(false));
     $("libVoiceSelect").addEventListener("change", () => {
