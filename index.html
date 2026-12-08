@@ -69,8 +69,50 @@
     body.dark-mode .border-amber-200 { border-color: rgba(148, 163, 184, 0.25) !important; }
 
     #liveVideo { transform: scaleX(-1); }
-    .avatar-nod { transform: translateY(5px) scale(1.03); }
-    .avatar-wrap { transition: transform 0.2s ease; }
+    .avatar-nod { transform: none; }
+    .avatar-wrap { transition: none; }
+    /* Stable zero-reflow teleprompter word styling */
+    .demo-word-btn {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: #475569;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .demo-word-btn:hover {
+      background-color: #e2e8f0;
+    }
+    .demo-word-btn.is-keyword {
+      color: #1e3a8a;
+      text-decoration: underline;
+      text-decoration-color: #93c5fd;
+      text-underline-offset: 3px;
+    }
+    .demo-word-btn.is-keyword:hover {
+      background-color: #dbeafe;
+    }
+    .demo-word-btn.is-active {
+      background-color: #1e40af !important;
+      color: #ffffff !important;
+      text-decoration: none;
+    }
+    body.dark-mode .demo-word-btn {
+      color: #cbd5e1;
+    }
+    body.dark-mode .demo-word-btn:hover {
+      background-color: rgba(51, 65, 85, 0.7);
+    }
+    body.dark-mode .demo-word-btn.is-keyword {
+      color: #93c5fd;
+      text-decoration-color: rgba(147, 197, 253, 0.5);
+    }
+    body.dark-mode .demo-word-btn.is-active {
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+    }
 
     /* ===== NORMAL MODE: IMPRESSIVE TEXT & HERO ANIMATIONS ===== */
     @keyframes gradientFlow {
@@ -578,13 +620,20 @@
                 </svg>
               </div>
 
-              <div class="mt-2 flex flex-wrap justify-center gap-2 text-xs">
-                <span id="libMoodBadge" class="rounded-full bg-blue-600/30 border border-blue-400 px-3 py-1 font-semibold text-blue-100">Ready to play</span>
-                <span id="libSmileBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Smile: 10–30%</span>
-                <span id="libBrowBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Eyebrow: 10–25%</span>
-                <span id="libStressBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-amber-300">Eye contact: Direct</span>
+              <div class="mt-2 min-h-[3.75rem] sm:min-h-[2.25rem] flex flex-wrap items-center justify-center content-center gap-2 text-xs">
+                <span id="libMoodBadge" class="max-w-[220px] truncate rounded-full bg-blue-600/30 border border-blue-400 px-3 py-1 font-semibold text-blue-100">Ready to play</span>
+                <span id="libSmileBadge" class="whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Smile: 10–30%</span>
+                <span id="libBrowBadge" class="whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200">Eyebrow: 10–25%</span>
+                <span id="libStressBadge" class="max-w-[200px] truncate whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-amber-300">Eye contact: Direct</span>
               </div>
-              <p id="libLiveTip" class="mt-2.5 text-xs text-slate-300 min-h-[1.25rem]">Tap Play Session to watch the animated Indian English delivery word by word.</p>
+              <p id="libLiveTip" class="mt-2 text-xs text-slate-300 h-10 flex items-center justify-center overflow-hidden leading-snug px-2">Tap Play Session to watch the animated Indian English delivery word by word.</p>
+
+              <!-- Interactive Demo Timeline Scrubber -->
+              <div class="mt-2 pt-2.5 border-t border-slate-800/80 flex items-center gap-2.5 text-[11px] text-slate-300">
+                <span id="libTimeCurrent" class="font-mono tabular-nums w-9 text-right">0:00</span>
+                <input id="libTimelineScrubber" type="range" min="0" max="100" value="0" step="1" aria-label="Demo playback timeline" class="flex-1 h-1.5 accent-blue-500 cursor-pointer rounded-lg" />
+                <span id="libTimeTotal" class="font-mono tabular-nums w-9 text-left">0:00</span>
+              </div>
             </div>
 
             <!-- Controls & Voice Pace Config -->
@@ -611,8 +660,8 @@
               </div>
               <div class="surface-soft rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center gap-3 text-xs">
                 <div class="flex items-center gap-2">
-                  <label for="libVoiceSelect" class="font-semibold text-slate-600">Fallback Voice:</label>
-                  <select id="libVoiceSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs max-w-[165px]"></select>
+                  <label for="libVoiceSelect" class="font-semibold text-slate-600 whitespace-nowrap">Fallback Voice:</label>
+                  <select id="libVoiceSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs max-w-[230px]"></select>
                 </div>
                 <label class="inline-flex items-center gap-1.5 font-medium text-slate-600 cursor-pointer">
                   <input id="togglePhrasePauses" type="checkbox" checked class="rounded border-slate-300 text-blue-800" />
@@ -629,7 +678,13 @@
             </div>
 
             <!-- Live Highlighted Karaoke Script -->
-            <div id="libKaraokeBox" class="surface-soft max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm sm:text-base leading-relaxed flex flex-wrap gap-1.5"></div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+                <span class="font-semibold uppercase tracking-wide">Interactive Teleprompter</span>
+                <span>Tap any word to jump to that moment &amp; watch how it's spoken</span>
+              </div>
+              <div id="libKaraokeBox" class="surface-soft h-52 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm sm:text-base leading-relaxed flex flex-wrap content-start gap-1"></div>
+            </div>
           </div>
         </div>
 
@@ -1257,66 +1312,112 @@
       el._t = setTimeout(() => el.classList.add("hidden"), 3800);
     }
 
+    const INDIAN_FEMALE_RE = /female|neerja|heera|veena|aditi|raveena|priya|swara|kalpana|ananya|kavya|en-in-x-ena|en-in-x-enc|en-in-x-ahp|hi-in-x-hia|hi-in-x-hic|samantha|zira|hazel|susan|linda|karen|moira|tessa/i;
+    const INDIAN_MALE_RE = /\bmale\b|prabhat|ravi|rishi|madhur|hemant|arjun|aarav|en-in-x-end|en-in-x-ene|en-in-x-cfd|hi-in-x-hid|hi-in-x-hie|daniel|david|alex|james|mark|george|arthur|thomas/i;
+    const NATURAL_VOICE_RE = /natural|online|google|neural|wavenet|enhanced/i;
+
+    function isIndianEnglishVoice(v) {
+      return /en[-_]IN/i.test(v.lang) || /english.*india|india.*english|prabhat|neerja|ravi|heera|rishi|veena|aditi|raveena|en-in-x-/i.test(v.name);
+    }
+
+    function isHindiIndianVoice(v) {
+      return /hi[-_]IN/i.test(v.lang) || /hindi|हिन्दी|madhur|swara|hemant|kalpana|hi-in-x-/i.test(v.name);
+    }
+
+    function scoreIndianVoice(v, gender) {
+      let score = 0;
+      const isEnIn = isIndianEnglishVoice(v);
+      const isHiIn = isHindiIndianVoice(v);
+      const isMale = INDIAN_MALE_RE.test(v.name) && !INDIAN_FEMALE_RE.test(v.name);
+      const isFemale = INDIAN_FEMALE_RE.test(v.name);
+
+      if (isEnIn) score += 100;
+      else if (isHiIn) score += 65;
+      else if (/en[-_]GB/i.test(v.lang)) score += 25;
+      else if (/^en/i.test(v.lang)) score += 10;
+
+      if (NATURAL_VOICE_RE.test(v.name)) score += 18;
+      if (gender === "male") {
+        if (isMale) score += 45;
+        else if (!isFemale) score += 12;
+      } else {
+        if (isFemale) score += 45;
+        else if (!isMale) score += 12;
+      }
+      return score;
+    }
+
     function pickIndianVoice(gender) {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
-      const indian = voices.filter((v) => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name));
-      const allEn = voices.filter((v) => /^en/i.test(v.lang));
-      if (!allEn.length) return null;
+      if (!voices.length) return null;
 
-      const femaleRe = /female|heera|neerja|veena|aditi|raveena|priya|samantha|zira|hazel|susan|linda|karen|moira|tessa|en-in-x-ena|en-in-x-enc|en-in-x-ahp/i;
-      const maleRe = /\bmale\b|ravi|rishi|prabhat|madhur|hemant|daniel|david|alex|james|mark|george|arthur|thomas|en-in-x-end|en-in-x-ene|en-in-x-cfd/i;
+      // Always prioritize authentic Indian accent voices (en-IN first, then hi-IN) before generic en-GB/en-US
+      const candidates = voices.filter((v) => isIndianEnglishVoice(v) || isHindiIndianVoice(v) || /^en/i.test(v.lang));
+      if (!candidates.length) return voices[0] || null;
 
-      if (gender === "female") {
-        return (
-          indian.find((v) => femaleRe.test(v.name)) ||
-          indian.find((v) => !maleRe.test(v.name)) ||
-          allEn.find((v) => femaleRe.test(v.name)) ||
-          indian[0] ||
-          allEn[0]
-        );
-      }
-
-      // Male: strictly pick a confirmed Male voice (Indian male first, then English male) — NEVER default to an unlabeled female Android en-IN voice
-      const strictMale =
-        indian.find((v) => maleRe.test(v.name) && !femaleRe.test(v.name)) ||
-        allEn.find((v) => maleRe.test(v.name) && !femaleRe.test(v.name));
-      if (strictMale) return strictMale;
-
-      // Secondary: try any non-female voice whose name differs from the default female voice
-      const nonFemale = allEn.find((v) => !femaleRe.test(v.name) && !/google\s+us\s+english$/i.test(v.name) && !/english\s+india/i.test(v.name));
-      return nonFemale || allEn[allEn.length - 1] || allEn[0];
+      const sorted = [...candidates].sort((a, b) => scoreIndianVoice(b, gender) - scoreIndianVoice(a, gender));
+      return sorted[0] || null;
     }
 
     const VOICE_STYLE_PRESETS = {
-      "preset:clear-slow": { label: "Clear Slow Coach (0.80x · Long Pauses)", rateMult: 0.82, studioRate: 0.82, pauseMs: 560 },
-      "preset:natural":    { label: "Conversational Pace (1.0x · Smooth)",    rateMult: 1.00, studioRate: 1.00, pauseMs: 260 }
+      "indian:male":       { label: "Indian Male — Authentic en-IN Tone",      gender: "male",   rateMult: 0.96, studioRate: 0.96, pauseMs: 360 },
+      "indian:female":     { label: "Indian Female — Authentic en-IN Tone",    gender: "female", rateMult: 0.96, studioRate: 0.96, pauseMs: 360 },
+      "preset:clear-slow": { label: "Clear Slow Coach (0.82x · Long Pauses)",  rateMult: 0.82,   studioRate: 0.82, pauseMs: 560 },
+      "preset:natural":    { label: "Conversational Pace (1.0x · Smooth)",     rateMult: 1.00,   studioRate: 1.00, pauseMs: 260 }
     };
 
     function populateVoiceDropdown() {
       const sel = $("libVoiceSelect");
       if (!sel) return;
       const prev = sel.value;
-      const gLabel = state.demoGender === "female" ? "Female" : "Male";
-      sel.innerHTML = `<option value="">Auto — Best ${gLabel} Voice</option>`;
+      const defaultKey = state.demoGender === "female" ? "indian:female" : "indian:male";
+      sel.innerHTML = "";
+
+      const grpIndian = document.createElement("optgroup");
+      grpIndian.label = "Indian English Accent Profiles";
+      ["indian:male", "indian:female"].forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = VOICE_STYLE_PRESETS[key].label;
+        grpIndian.appendChild(opt);
+      });
+      sel.appendChild(grpIndian);
 
       const grpStyle = document.createElement("optgroup");
       grpStyle.label = "Speaking Pace Styles";
-      Object.entries(VOICE_STYLE_PRESETS).forEach(([val, cfg]) => {
+      ["preset:clear-slow", "preset:natural"].forEach((key) => {
         const opt = document.createElement("option");
-        opt.value = val;
-        opt.textContent = cfg.label;
+        opt.value = key;
+        opt.textContent = VOICE_STYLE_PRESETS[key].label;
         grpStyle.appendChild(opt);
       });
       sel.appendChild(grpStyle);
 
       if ("speechSynthesis" in window) {
         const voices = window.speechSynthesis.getVoices() || [];
-        const eng = voices.filter((v) => /^en/i.test(v.lang));
-        if (eng.length) {
+        const indianVoices = voices.filter((v) => isIndianEnglishVoice(v) || isHindiIndianVoice(v));
+        const otherEng = voices.filter((v) => /^en/i.test(v.lang) && !isIndianEnglishVoice(v) && !isHindiIndianVoice(v));
+
+        if (indianVoices.length) {
+          const grpInDev = document.createElement("optgroup");
+          grpInDev.label = "Indian Device Voices (en-IN / hi-IN)";
+          indianVoices.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v.name;
+            const gTag = (INDIAN_MALE_RE.test(v.name) && !INDIAN_FEMALE_RE.test(v.name))
+              ? "Male"
+              : (INDIAN_FEMALE_RE.test(v.name) ? "Female" : "Indian");
+            opt.textContent = `${v.name} [${gTag} · ${v.lang}]`;
+            grpInDev.appendChild(opt);
+          });
+          sel.appendChild(grpInDev);
+        }
+
+        if (otherEng.length) {
           const grpDev = document.createElement("optgroup");
-          grpDev.label = "Device Voices (Manual Override)";
-          eng.forEach((v) => {
+          grpDev.label = "Other English Voices (Manual Override)";
+          otherEng.forEach((v) => {
             const opt = document.createElement("option");
             opt.value = v.name;
             opt.textContent = `${v.name} (${v.lang})`;
@@ -1325,34 +1426,52 @@
           sel.appendChild(grpDev);
         }
       }
-      if (prev) sel.value = prev;
+
+      if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = defaultKey;
+      }
+      updateStudioBadge();
     }
 
     function createIndianUtterance(text, gender, rate) {
       const u = new SpeechSynthesisUtterance(text);
       const sel = $("libVoiceSelect");
       const chosen = sel ? sel.value : "";
+      const styleCfg = VOICE_STYLE_PRESETS[chosen] || null;
+      const effectiveGender = (styleCfg && styleCfg.gender) ? styleCfg.gender : gender;
       const voices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
 
-      const v = (chosen && !VOICE_STYLE_PRESETS[chosen])
-        ? voices.find((x) => x.name === chosen) || pickIndianVoice(gender)
-        : pickIndianVoice(gender);
+      const v = (chosen && !styleCfg)
+        ? voices.find((x) => x.name === chosen) || pickIndianVoice(effectiveGender)
+        : pickIndianVoice(effectiveGender);
 
       if (v) {
         u.voice = v;
-        u.lang = v.lang || "en-IN";
+        // Force en-IN locale when using an Indian voice so English pronunciation keeps authentic Indian cadence
+        u.lang = isIndianEnglishVoice(v) ? (v.lang || "en-IN") : (isHindiIndianVoice(v) ? "en-IN" : (v.lang || "en-IN"));
       } else {
         u.lang = "en-IN";
       }
 
-      const styleCfg = VOICE_STYLE_PRESETS[chosen];
       u.rate = styleCfg ? Math.max(0.55, Math.min(1.25, rate * styleCfg.rateMult)) : rate;
-      u.pitch = gender === "female" ? 1.15 : 0.72;
+
+      // Calibrate pitch naturally: avoid robotic deep pitch when voice is already native male/female
+      const isNativeMale = v && INDIAN_MALE_RE.test(v.name) && !INDIAN_FEMALE_RE.test(v.name);
+      const isNativeFemale = v && INDIAN_FEMALE_RE.test(v.name);
+      if (effectiveGender === "female") {
+        u.pitch = isNativeFemale ? 1.03 : 1.14;
+      } else {
+        u.pitch = isNativeMale ? 0.96 : 0.84;
+      }
       return u;
     }
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = () => populateVoiceDropdown();
+      setTimeout(populateVoiceDropdown, 180);
+      setTimeout(populateVoiceDropdown, 750);
     }
 
     function loadHistory() {
@@ -1562,15 +1681,80 @@
       return STUDIO_AUDIO_FILES[key] || null;
     }
 
+    const studioAudioAvailabilityCache = {};
+
+    async function checkStudioAudioExists(url) {
+      if (!url) return false;
+      if (url.startsWith("blob:")) return true;
+      if (url in studioAudioAvailabilityCache) return studioAudioAvailabilityCache[url];
+      try {
+        const res = await fetch(url, { method: "HEAD" });
+        studioAudioAvailabilityCache[url] = res.ok;
+        return res.ok;
+      } catch (e) {
+        studioAudioAvailabilityCache[url] = false;
+        return false;
+      }
+    }
+
+    function formatDemoTime(sec) {
+      const s = Math.max(0, Math.round(sec || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function buildWordTimings(words, rate) {
+      const weights = words.map((w) => {
+        const letters = Math.max(2, w.replace(/[^a-zA-Z0-9]/g, "").length);
+        let pause = 0;
+        if (/[.!?]$/.test(w)) pause = 4.2;
+        else if (/[,;:]$/.test(w)) pause = 2.2;
+        return letters * 0.55 + 2.4 + pause;
+      });
+      const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+      const baseMsPerWord = Math.round(390 / Math.max(0.55, rate || 0.78));
+      const estimatedTotalSec = Math.max(2, (words.length * baseMsPerWord) / 1000);
+      let acc = 0;
+      return weights.map((wt) => {
+        const pct = acc / totalWeight;
+        acc += wt;
+        return { pct, estSec: pct * estimatedTotalSec, estTotalSec: estimatedTotalSec };
+      });
+    }
+
+    function scrollKaraokeContainerOnly(container, el) {
+      if (!container || !el) return;
+      const cTop = container.scrollTop;
+      const cBottom = cTop + container.clientHeight;
+      const elTop = el.offsetTop - container.offsetTop;
+      const elBottom = elTop + el.offsetHeight;
+      if (elTop < cTop + 8) {
+        container.scrollTop = Math.max(0, elTop - 16);
+      } else if (elBottom > cBottom - 8) {
+        container.scrollTop = Math.max(0, elBottom - container.clientHeight + 24);
+      }
+    }
+
     function updateStudioBadge() {
       const badge = $("studioAudioBadge");
       if (!badge) return;
       if (state.customAudioUrl) {
         badge.textContent = "Custom MP3 Loaded";
-      } else if (getStudioAudioPath()) {
-        badge.textContent = "Studio Indian MP3 Included";
+        return;
+      }
+      const studioPath = getStudioAudioPath();
+      if (studioPath && studioAudioAvailabilityCache[studioPath] === true) {
+        badge.textContent = "Studio Indian MP3 Ready";
+        return;
+      }
+      const v = pickIndianVoice(state.demoGender);
+      const gLabel = state.demoGender === "female" ? "Indian Female" : "Indian Male";
+      if (v) {
+        const shortName = v.name.replace(/Microsoft |Google |Online \(Natural\) - /gi, "").slice(0, 26);
+        badge.textContent = `${gLabel} · ${shortName}`;
       } else {
-        badge.textContent = "Browser Voice Mode";
+        badge.textContent = `${gLabel} (en-IN Fallback)`;
       }
     }
 
@@ -1583,16 +1767,272 @@
       showToast(`Loaded studio audio: ${file.name}`);
     });
 
-    function stopLibDemo() {
+    state.libActiveWordIdx = -1;
+    state.libPlaybackRunId = 0;
+    state.libWordTimings = [];
+
+    function stopLibDemo(keepCompletedState = false) {
+      state.libPlaybackRunId++;
       clearInterval(state.libDemoTimer);
       clearTimeout(state.libDemoTimer);
       state.libDemoTimer = null;
       const a = $("studioAudioEl");
-      if (a) { a.pause(); a.currentTime = 0; a.ontimeupdate = null; a.onended = null; a.removeAttribute("src"); a.load(); }
+      if (a) {
+        a.pause();
+        a.ontimeupdate = null;
+        a.onended = null;
+        if (!keepCompletedState) {
+          try { a.currentTime = 0; } catch (e) {}
+        }
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       $("btnLibStop").classList.add("hidden");
       $("btnLibPlay").disabled = false;
       setLibAvatarPose("neutral", false);
+      if (keepCompletedState) {
+        $("libLiveTip").textContent = "Demo finished — tap any word below to jump straight to that moment and watch how it's spoken.";
+      }
+    }
+
+    function highlightDemoWord(idx, words, timings, actualDurationSec) {
+      const kBox = $("libKaraokeBox");
+      if (!kBox || idx < 0 || idx >= words.length) return;
+      const spans = Array.from(kBox.children);
+      const prevIdx = state.libActiveWordIdx;
+
+      if (prevIdx >= 0 && prevIdx < spans.length && prevIdx !== idx) {
+        spans[prevIdx].classList.remove("is-active");
+      }
+      const activeEl = spans[idx];
+      if (activeEl) {
+        activeEl.classList.add("is-active");
+        // Scroll ONLY inside the teleprompter box — never jump the webpage window
+        scrollKaraokeContainerOnly(kBox, activeEl);
+      }
+      state.libActiveWordIdx = idx;
+
+      const clean = words[idx].toLowerCase().replace(/[^a-z']/g, "");
+      const kw = KEYWORD_COACHING[clean];
+      const mood = kw ? kw.mood : "neutral";
+      const mt = MOOD_TARGETS[mood];
+
+      $("libMoodBadge").textContent = `"${words[idx]}" · ${mt.label}`;
+      $("libSmileBadge").textContent = `Smile: ${mt.smile.min}–${mt.smile.max}%`;
+      $("libBrowBadge").textContent = `Eyebrow: ${mt.brow.min}–${mt.brow.max}%`;
+      $("libStressBadge").textContent = kw ? `Stress: ${kw.stress}` : "Eye contact: Direct";
+      $("libLiveTip").textContent = kw ? kw.tip : "Speak clearly at a steady pace with relaxed eye contact.";
+      setLibAvatarPose(mood, idx % 2 === 0);
+
+      // Sync timeline scrubber & timestamps
+      const tInfo = timings && timings[idx];
+      const scrubber = $("libTimelineScrubber");
+      if (scrubber) {
+        scrubber.max = String(Math.max(1, words.length - 1));
+        scrubber.value = String(idx);
+      }
+      const totalSec = actualDurationSec || (tInfo ? tInfo.estTotalSec : 0);
+      const curSec = actualDurationSec && tInfo ? (tInfo.pct * actualDurationSec) : (tInfo ? tInfo.estSec : 0);
+      if ($("libTimeCurrent")) $("libTimeCurrent").textContent = formatDemoTime(curSec);
+      if ($("libTimeTotal")) $("libTimeTotal").textContent = formatDemoTime(totalSec);
+    }
+
+    async function playLibDemoFromWord(startWordIdx = 0) {
+      const clip = getActiveDemoSession();
+      if (!clip) return;
+      stopLibDemo(false);
+      const runId = state.libPlaybackRunId;
+
+      const words = clip.script.split(/\s+/).filter(Boolean);
+      const safeStart = Math.max(0, Math.min(words.length - 1, startWordIdx));
+      const rate = Number($("libRateSelect").value) || 0.78;
+      const timings = buildWordTimings(words, rate);
+      state.libWordTimings = timings;
+
+      $("btnLibPlay").disabled = true;
+      $("btnLibStop").classList.remove("hidden");
+
+      // Clear any previous highlight cleanly before setting the new start word
+      Array.from($("libKaraokeBox").children).forEach((el) => el.classList.remove("is-active"));
+      state.libActiveWordIdx = -1;
+      highlightDemoWord(safeStart, words, timings, null);
+
+      const chosenVoiceVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
+      const presetCfg = VOICE_STYLE_PRESETS[chosenVoiceVal] || null;
+      const effectiveGender = (presetCfg && presetCfg.gender) ? presetCfg.gender : state.demoGender;
+
+      const candidateStudioSrc = (!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null;
+      const hasStudioAudio = candidateStudioSrc ? await checkStudioAudioExists(candidateStudioSrc) : false;
+      if (runId !== state.libPlaybackRunId) return;
+      updateStudioBadge();
+
+      const audioEl = $("studioAudioEl");
+
+      const runTtsFromWord = () => {
+        if (runId !== state.libPlaybackRunId) return;
+        const usePhrasePauses = $("togglePhrasePauses") && $("togglePhrasePauses").checked;
+
+        if (usePhrasePauses && "speechSynthesis" in window) {
+          // Build phrase chunks starting right from safeStart so word-tap jumps to the exact sequence!
+          const remainingWords = words.slice(safeStart);
+          const phrases = [];
+          let buf = [];
+          remainingWords.forEach((w, idx) => {
+            buf.push(w);
+            if (/[.,!?;]$/.test(w) || buf.length >= 12 || idx === remainingWords.length - 1) {
+              phrases.push(buf);
+              buf = [];
+            }
+          });
+
+          let wordOffset = safeStart;
+          let pIdx = 0;
+
+          const playNextPhrase = () => {
+            if (runId !== state.libPlaybackRunId) return;
+            if (pIdx >= phrases.length) {
+              stopLibDemo(true);
+              return;
+            }
+            const pWords = phrases[pIdx++];
+            const phraseText = pWords.join(" ");
+            const phraseStartIdx = wordOffset;
+            wordOffset += pWords.length;
+
+            let localWord = 0;
+            let boundaryHit = false;
+            const localCharStarts = [];
+            let cPos = 0;
+            pWords.forEach((pw) => { localCharStarts.push(cPos); cPos += pw.length + 1; });
+
+            highlightDemoWord(phraseStartIdx, words, timings, null);
+            clearInterval(state.libDemoTimer);
+            const effRate = presetCfg ? Math.max(0.55, Math.min(1.25, rate * presetCfg.rateMult)) : rate;
+            state.libDemoTimer = setInterval(() => {
+              if (runId !== state.libPlaybackRunId || boundaryHit) return;
+              localWord++;
+              if (localWord < pWords.length) {
+                highlightDemoWord(phraseStartIdx + localWord, words, timings, null);
+              }
+            }, Math.round(410 / effRate));
+
+            const u = createIndianUtterance(phraseText, effectiveGender, rate);
+            u.onboundary = (e) => {
+              if (runId !== state.libPlaybackRunId) return;
+              if (e.name && e.name !== "word") return;
+              boundaryHit = true;
+              clearInterval(state.libDemoTimer);
+              let li = 0;
+              for (let j = 0; j < localCharStarts.length; j++) {
+                if (localCharStarts[j] <= e.charIndex) li = j;
+              }
+              highlightDemoWord(phraseStartIdx + li, words, timings, null);
+            };
+            u.onend = () => {
+              clearInterval(state.libDemoTimer);
+              if (runId === state.libPlaybackRunId) {
+                const pauseDelay = pIdx < phrases.length ? (presetCfg ? presetCfg.pauseMs : 360) : 120;
+                state.libDemoTimer = setTimeout(playNextPhrase, pauseDelay);
+              }
+            };
+            u.onerror = () => {
+              clearInterval(state.libDemoTimer);
+              if (runId === state.libPlaybackRunId) stopLibDemo(false);
+            };
+            window.speechSynthesis.speak(u);
+          };
+
+          playNextPhrase();
+        } else if ("speechSynthesis" in window) {
+          const remainingWords = words.slice(safeStart);
+          const remainingText = remainingWords.join(" ");
+          const charStarts = [];
+          let pos = 0;
+          remainingWords.forEach((w) => { charStarts.push(pos); pos += w.length + 1; });
+
+          let boundaryFired = false;
+          const utter = createIndianUtterance(remainingText, effectiveGender, rate);
+          utter.onboundary = (e) => {
+            if (runId !== state.libPlaybackRunId) return;
+            if (e.name && e.name !== "word") return;
+            boundaryFired = true;
+            clearInterval(state.libDemoTimer);
+            let li = 0;
+            for (let i = 0; i < charStarts.length; i++) {
+              if (charStarts[i] <= e.charIndex) li = i;
+            }
+            highlightDemoWord(safeStart + li, words, timings, null);
+          };
+          utter.onend = () => {
+            if (runId === state.libPlaybackRunId) stopLibDemo(true);
+          };
+          utter.onerror = () => {
+            if (runId === state.libPlaybackRunId) stopLibDemo(false);
+          };
+          window.speechSynthesis.speak(utter);
+
+          const effRate = presetCfg ? Math.max(0.55, Math.min(1.25, rate * presetCfg.rateMult)) : rate;
+          setTimeout(() => {
+            if (runId !== state.libPlaybackRunId || boundaryFired) return;
+            let i = safeStart + 1;
+            state.libDemoTimer = setInterval(() => {
+              if (runId !== state.libPlaybackRunId) return;
+              if (i >= words.length) { stopLibDemo(true); return; }
+              highlightDemoWord(i++, words, timings, null);
+            }, Math.round(400 / effRate));
+          }, 420);
+        }
+      };
+
+      if (hasStudioAudio && audioEl) {
+        const targetPct = timings[safeStart] ? timings[safeStart].pct : 0;
+        if (audioEl.getAttribute("src") !== candidateStudioSrc) {
+          audioEl.src = candidateStudioSrc;
+        }
+        audioEl.playbackRate = Math.min(1.25, Math.max(0.65, presetCfg ? presetCfg.studioRate : (rate <= 0.8 ? 0.92 : rate)));
+
+        const seekAndPlayAudio = () => {
+          if (runId !== state.libPlaybackRunId) return;
+          if (audioEl.duration && isFinite(audioEl.duration)) {
+            audioEl.currentTime = Math.min(audioEl.duration - 0.05, Math.max(0, targetPct * audioEl.duration));
+          }
+          audioEl.ontimeupdate = () => {
+            if (runId !== state.libPlaybackRunId) return;
+            if (audioEl.duration && isFinite(audioEl.duration)) {
+              const pct = audioEl.currentTime / audioEl.duration;
+              let idx = 0;
+              for (let i = 0; i < timings.length; i++) {
+                if (timings[i].pct <= pct) idx = i;
+              }
+              highlightDemoWord(idx, words, timings, audioEl.duration);
+            }
+          };
+          audioEl.onended = () => {
+            if (runId === state.libPlaybackRunId) stopLibDemo(true);
+          };
+          audioEl.play().catch(() => {
+            if (runId === state.libPlaybackRunId) runTtsFromWord();
+          });
+        };
+
+        if (audioEl.readyState >= 1 && isFinite(audioEl.duration)) {
+          seekAndPlayAudio();
+        } else {
+          audioEl.onloadedmetadata = () => {
+            audioEl.onloadedmetadata = null;
+            seekAndPlayAudio();
+          };
+          audioEl.onerror = () => {
+            audioEl.onerror = null;
+            studioAudioAvailabilityCache[candidateStudioSrc] = false;
+            updateStudioBadge();
+            runTtsFromWord();
+          };
+          audioEl.load();
+        }
+        return;
+      }
+
+      runTtsFromWord();
     }
 
     function renderDemoLibrary() {
@@ -1608,7 +2048,7 @@
           : "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50";
         b.textContent = cat;
         b.addEventListener("click", () => {
-          stopLibDemo();
+          stopLibDemo(false);
           if (state.customAudioUrl) { URL.revokeObjectURL(state.customAudioUrl); state.customAudioUrl = null; }
           state.demoCategory = cat;
           state.activeDemoId = DEMO_LIBRARY[cat][0].id;
@@ -1632,12 +2072,12 @@
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-sm">${clip.title}</span>
-            <span class="text-xs ${STUDIO_AUDIO_FILES[clip.id + ':male'] ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">${STUDIO_AUDIO_FILES[clip.id + ':male'] ? 'Studio M/F · ' : ''}${clip.duration}</span>
+            <span class="text-xs text-slate-500 font-medium">M/F · ${clip.duration}</span>
           </div>
           <p class="mt-1 text-xs text-slate-600">Key words: ${clip.focus}</p>
         `;
         btn.addEventListener("click", () => {
-          stopLibDemo();
+          stopLibDemo(false);
           if (state.customAudioUrl) { URL.revokeObjectURL(state.customAudioUrl); state.customAudioUrl = null; }
           state.activeDemoId = clip.id;
           renderDemoLibrary();
@@ -1651,32 +2091,33 @@
       $("activeDemoTitle").textContent = clip.title;
       $("activeDemoDuration").textContent = clip.duration;
 
+      const words = clip.script.split(/\s+/).filter(Boolean);
+      const rate = Number($("libRateSelect").value) || 0.78;
+      const timings = buildWordTimings(words, rate);
+      state.libWordTimings = timings;
+      state.libActiveWordIdx = -1;
+
+      const scrubber = $("libTimelineScrubber");
+      if (scrubber) {
+        scrubber.max = String(Math.max(1, words.length - 1));
+        scrubber.value = "0";
+      }
+      if ($("libTimeCurrent")) $("libTimeCurrent").textContent = "0:00";
+      if ($("libTimeTotal")) $("libTimeTotal").textContent = formatDemoTime(timings[0]?.estTotalSec || 0);
+
       const kBox = $("libKaraokeBox");
       kBox.innerHTML = "";
-      clip.script.split(/\s+/).forEach((w) => {
+      kBox.scrollTop = 0;
+      words.forEach((w, idx) => {
         const sp = document.createElement("button");
         sp.type = "button";
         sp.textContent = w;
         const clean = w.toLowerCase().replace(/[^a-z']/g, "");
-        sp.className = KEYWORD_COACHING[clean]
-          ? "rounded px-1.5 py-0.5 font-semibold text-blue-900 underline decoration-blue-300 hover:bg-blue-100 cursor-pointer"
-          : "rounded px-1.5 py-0.5 text-slate-600 hover:bg-slate-200 cursor-pointer";
+        sp.className = KEYWORD_COACHING[clean] ? "demo-word-btn is-keyword" : "demo-word-btn";
+        sp.title = `Jump to "${w}" and watch how it is spoken`;
         sp.addEventListener("click", () => {
-          stopLibDemo();
-          const kw = KEYWORD_COACHING[clean];
-          const mood = kw ? kw.mood : "neutral";
-          const mt = MOOD_TARGETS[mood];
-          $("libMoodBadge").textContent = `"${w}" · ${mt.label}`;
-          $("libSmileBadge").textContent = `Smile: ${mt.smile.min}–${mt.smile.max}%`;
-          $("libBrowBadge").textContent = `Eyebrow: ${mt.brow.min}–${mt.brow.max}%`;
-          $("libStressBadge").textContent = kw ? `Stress: ${kw.stress}` : `Word: ${w.toUpperCase()}`;
-          $("libLiveTip").textContent = kw ? kw.tip : "Speak slowly and clearly with relaxed eye contact.";
-          setLibAvatarPose(mood, true);
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-            const slowRate = Math.min(0.75, Number($("libRateSelect").value) || 0.75);
-            window.speechSynthesis.speak(createIndianUtterance(clean || w, state.demoGender, slowRate));
-          }
+          // Jump directly to this word's time sequence and play from here (works before, during, or after demo completes)
+          playLibDemoFromWord(idx);
         });
         kBox.appendChild(sp);
       });
@@ -1685,221 +2126,43 @@
     }
 
     $("btnVoiceMale").addEventListener("click", () => {
-      stopLibDemo();
+      stopLibDemo(false);
       state.demoGender = "male";
-      if ($("libVoiceSelect")) $("libVoiceSelect").value = "";
       updateAvatarGenderAppearance();
-      populateVoiceDropdown();
+      if ($("libVoiceSelect")) $("libVoiceSelect").value = "indian:male";
       updateStudioBadge();
-      showToast("Voice switched to Indian Male");
+      showToast("Voice switched to Indian Male (en-IN)");
     });
     $("btnVoiceFemale").addEventListener("click", () => {
-      stopLibDemo();
+      stopLibDemo(false);
       state.demoGender = "female";
-      if ($("libVoiceSelect")) $("libVoiceSelect").value = "";
       updateAvatarGenderAppearance();
-      populateVoiceDropdown();
+      if ($("libVoiceSelect")) $("libVoiceSelect").value = "indian:female";
       updateStudioBadge();
-      showToast("Voice switched to Indian Female");
+      showToast("Voice switched to Indian Female (en-IN)");
     });
-    $("btnLibStop").addEventListener("click", stopLibDemo);
+    $("btnLibStop").addEventListener("click", () => stopLibDemo(false));
     $("libVoiceSelect").addEventListener("change", () => {
-      stopLibDemo();
+      stopLibDemo(false);
       const val = $("libVoiceSelect").value;
       const cfg = VOICE_STYLE_PRESETS[val];
+      if (cfg && cfg.gender) {
+        state.demoGender = cfg.gender;
+        updateAvatarGenderAppearance();
+      }
       updateStudioBadge();
-      if (cfg) showToast(`Pace style: ${cfg.label}`);
+      if (cfg) showToast(`Voice set to: ${cfg.label}`);
+      else if (val) showToast(`Device voice selected: ${val}`);
     });
+    if ($("libTimelineScrubber")) {
+      $("libTimelineScrubber").addEventListener("change", (e) => {
+        const targetIdx = Number(e.target.value) || 0;
+        playLibDemoFromWord(targetIdx);
+      });
+    }
 
     $("btnLibPlay").addEventListener("click", () => {
-      const clip = getActiveDemoSession();
-      if (!clip) return;
-      stopLibDemo();
-
-      const words = clip.script.split(/\s+/);
-      const spans = Array.from($("libKaraokeBox").children);
-      const rate = Number($("libRateSelect").value) || 0.95;
-
-      $("btnLibPlay").disabled = true;
-      $("btnLibStop").classList.remove("hidden");
-
-      const highlightAt = (idx) => {
-        if (idx < 0 || idx >= words.length) return;
-        spans.forEach((el, i) => {
-          if (i === idx) {
-            el.className = "rounded bg-blue-800 px-1.5 py-0.5 font-bold text-white";
-            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          } else {
-            const c = words[i].toLowerCase().replace(/[^a-z']/g, "");
-            el.className = KEYWORD_COACHING[c]
-              ? "rounded px-1 py-0.5 font-semibold text-blue-900 underline decoration-blue-300"
-              : "rounded px-1 py-0.5 text-slate-600";
-          }
-        });
-
-        const clean = words[idx].toLowerCase().replace(/[^a-z']/g, "");
-        const kw = KEYWORD_COACHING[clean];
-        const mood = kw ? kw.mood : "neutral";
-        const mt = MOOD_TARGETS[mood];
-
-        $("libMoodBadge").textContent = `"${words[idx]}" · ${mt.label}`;
-        $("libSmileBadge").textContent = `Smile: ${mt.smile.min}–${mt.smile.max}%`;
-        $("libBrowBadge").textContent = `Eyebrow: ${mt.brow.min}–${mt.brow.max}%`;
-        $("libStressBadge").textContent = kw ? `Stress: ${kw.stress}` : "Eye contact: Direct";
-        $("libLiveTip").textContent = kw ? kw.tip : "Speak clearly at a steady pace with relaxed eye contact.";
-        setLibAvatarPose(mood, idx % 2 === 0);
-      };
-
-      let boundaryFired = false;
-      const charStarts = [];
-      let pos = 0;
-      words.forEach((w) => { charStarts.push(pos); pos += w.length + 1; });
-
-      highlightAt(0);
-
-      const chosenVoiceVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
-      const presetCfg = VOICE_STYLE_PRESETS[chosenVoiceVal] || null;
-      // Use smooth zero-robotic Studio MP3 whenever available for this clip (adjusted to the selected Desi pace!)
-      const studioSrc = (!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null;
-      const audioEl = $("studioAudioEl");
-
-      const runTtsFallback = () => {
-        const usePhrasePauses = $("togglePhrasePauses") && $("togglePhrasePauses").checked;
-        if (usePhrasePauses && "speechSynthesis" in window) {
-          const phrases = clip.script.match(/[^.,!?;]+[.,!?;]*/g) || [clip.script];
-          let wordOffset = 0;
-          let pIdx = 0;
-          const playNextPhrase = () => {
-            if ($("btnLibStop").classList.contains("hidden") || pIdx >= phrases.length) { stopLibDemo(); return; }
-            const phrase = phrases[pIdx].trim();
-            const pWords = phrase.split(/\s+/).filter(Boolean);
-            const startIdx = wordOffset;
-            wordOffset += pWords.length;
-            pIdx++;
-            let localWord = 0;
-            highlightAt(startIdx);
-            clearInterval(state.libDemoTimer);
-            state.libDemoTimer = setInterval(() => {
-              localWord++;
-              if (localWord < pWords.length) highlightAt(startIdx + localWord);
-            }, Math.round(430 / rate));
-            const u = createIndianUtterance(phrase, state.demoGender, rate);
-            u.onend = () => {
-              clearInterval(state.libDemoTimer);
-              if (!$("btnLibStop").classList.contains("hidden")) state.libDemoTimer = setTimeout(playNextPhrase, presetCfg ? presetCfg.pauseMs : 420);
-            };
-            u.onerror = () => { clearInterval(state.libDemoTimer); stopLibDemo(); };
-            window.speechSynthesis.speak(u);
-          };
-          playNextPhrase();
-        } else if ("speechSynthesis" in window) {
-          const utter = createIndianUtterance(clip.script, state.demoGender, rate);
-          utter.onboundary = (e) => {
-            boundaryFired = true;
-            let idx = 0;
-            for (let i = 0; i < charStarts.length; i++) if (charStarts[i] <= e.charIndex) idx = i;
-            highlightAt(idx);
-          };
-          utter.onend = () => stopLibDemo();
-          window.speechSynthesis.speak(utter);
-          setTimeout(() => {
-            if (!boundaryFired && !$("btnLibStop").classList.contains("hidden")) {
-              let i = 1;
-              state.libDemoTimer = setInterval(() => {
-                if (i >= words.length) { stopLibDemo(); return; }
-                highlightAt(i++);
-              }, Math.round(410 / rate));
-            }
-          }, 420);
-        }
-      };
-
-      if (studioSrc && audioEl) {
-        audioEl.src = studioSrc;
-        audioEl.playbackRate = Math.min(1.25, Math.max(0.65, presetCfg ? presetCfg.studioRate : (rate <= 0.8 ? 0.92 : rate)));
-        audioEl.ontimeupdate = () => {
-          if (audioEl.duration && !isNaN(audioEl.duration)) {
-            const pct = audioEl.currentTime / audioEl.duration;
-            const idx = Math.min(words.length - 1, Math.floor(pct * words.length));
-            highlightAt(idx);
-          }
-        };
-        audioEl.onended = () => stopLibDemo();
-        audioEl.play().catch(() => {
-          showToast("Studio audio file not found in this preview—using browser voice fallback.");
-          runTtsFallback();
-        });
-        return;
-      }
-
-      runTtsFallback();
-      return;
-      if (false) {
-        // Phrase-by-phrase slow narrator cadence (pauses cleanly after commas/periods)
-        const phrases = clip.script.match(/[^.,!?;]+[.,!?;]*/g) || [clip.script];
-        let wordOffset = 0;
-        let pIdx = 0;
-
-        const playNextPhrase = () => {
-          if ($("btnLibStop").classList.contains("hidden") || pIdx >= phrases.length) {
-            stopLibDemo();
-            return;
-          }
-          const phrase = phrases[pIdx].trim();
-          const pWords = phrase.split(/\s+/).filter(Boolean);
-          const startIdx = wordOffset;
-          wordOffset += pWords.length;
-          pIdx++;
-
-          let localWord = 0;
-          highlightAt(startIdx);
-          clearInterval(state.libDemoTimer);
-          const stepMs = Math.round(430 / rate);
-          state.libDemoTimer = setInterval(() => {
-            localWord++;
-            if (localWord < pWords.length) highlightAt(startIdx + localWord);
-          }, stepMs);
-
-          const u = createIndianUtterance(phrase, state.demoGender, rate);
-          u.onend = () => {
-            clearInterval(state.libDemoTimer);
-            if (!$("btnLibStop").classList.contains("hidden")) {
-              state.libDemoTimer = setTimeout(playNextPhrase, 420);
-            }
-          };
-          u.onerror = () => {
-            clearInterval(state.libDemoTimer);
-            stopLibDemo();
-          };
-          window.speechSynthesis.speak(u);
-        };
-
-        playNextPhrase();
-      } else {
-        if ("speechSynthesis" in window) {
-          const utter = createIndianUtterance(clip.script, state.demoGender, rate);
-          utter.onboundary = (e) => {
-            boundaryFired = true;
-            let idx = 0;
-            for (let i = 0; i < charStarts.length; i++) {
-              if (charStarts[i] <= e.charIndex) idx = i;
-            }
-            highlightAt(idx);
-          };
-          utter.onend = () => stopLibDemo();
-          window.speechSynthesis.speak(utter);
-        }
-
-        setTimeout(() => {
-          if (!boundaryFired && !$("btnLibStop").classList.contains("hidden")) {
-            let i = 1;
-            state.libDemoTimer = setInterval(() => {
-              if (i >= words.length) { stopLibDemo(); return; }
-              highlightAt(i++);
-            }, Math.round(410 / rate));
-          }
-        }, 420);
-      }
+      playLibDemoFromWord(0);
     });
 
     $("btnPracticeThisDemo").addEventListener("click", () => {
@@ -2692,10 +2955,22 @@
           btn.className = `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 ${styleMap[w.status]}`;
           btn.innerHTML = `<i data-lucide="${iconMap[w.status]}" class="h-3.5 w-3.5"></i><span>${w.word}</span>`;
           btn.addEventListener("click", () => {
+            Array.from(box.querySelectorAll("button")).forEach((b) => b.classList.remove("ring-2", "ring-blue-600", "ring-offset-1"));
+            btn.classList.add("ring-2", "ring-blue-600", "ring-offset-1");
             const vid = $("playbackVideo");
-            if (state.videoUrl) {
-              vid.currentTime = Math.max(0, w.t - 0.15);
-              vid.play().catch(() => {});
+            if (state.videoUrl && vid) {
+              const targetT = Math.max(0, (Number(w.t) || 0) - 0.15);
+              const doSeekAndPlay = () => {
+                const maxT = (isFinite(vid.duration) && vid.duration > 0) ? Math.max(0, vid.duration - 0.05) : targetT;
+                try { vid.currentTime = Math.min(targetT, maxT); } catch (e) {}
+                vid.play().catch(() => {});
+              };
+              if (vid.readyState >= 1) {
+                doSeekAndPlay();
+              } else {
+                vid.addEventListener("loadedmetadata", doSeekAndPlay, { once: true });
+                vid.load();
+              }
             }
             inspectWord(w);
           });
