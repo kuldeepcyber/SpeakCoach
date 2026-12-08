@@ -1361,10 +1361,23 @@
     }
 
     const VOICE_STYLE_PRESETS = {
-      "indian:male":       { label: "Indian Male — Authentic en-IN Tone",      gender: "male",   rateMult: 0.96, studioRate: 0.96, pauseMs: 360 },
-      "indian:female":     { label: "Indian Female — Authentic en-IN Tone",    gender: "female", rateMult: 0.96, studioRate: 0.96, pauseMs: 360 },
+      "indian:male":       { label: "Indian Male — Studio MP3 / en-IN",        gender: "male",   rateMult: 0.96, studioRate: 0.96, pauseMs: 360 },
+      "indian:female":     { label: "Indian Female — Studio MP3 / en-IN",      gender: "female", rateMult: 0.96, studioRate: 0.96, pauseMs: 360 },
       "preset:clear-slow": { label: "Clear Slow Coach (0.82x · Long Pauses)",  rateMult: 0.82,   studioRate: 0.82, pauseMs: 560 },
       "preset:natural":    { label: "Conversational Pace (1.0x · Smooth)",     rateMult: 1.00,   studioRate: 1.00, pauseMs: 260 }
+    };
+
+    const STUDIO_MP3_TRACKS = {
+      "mp3:daily-1:male":   { clipId: "daily-1", gender: "male",   path: "audio/daily_1_male.mp3",   label: "Daily 1 — Indian Male (daily_1_male.mp3)" },
+      "mp3:daily-1:female": { clipId: "daily-1", gender: "female", path: "audio/daily_1_female.mp3", label: "Daily 1 — Indian Female (daily_1_female.mp3)" },
+      "mp3:daily-2:male":   { clipId: "daily-2", gender: "male",   path: "audio/daily_2_male.mp3",   label: "Daily 2 — Indian Male (daily_2_male.mp3)" },
+      "mp3:daily-2:female": { clipId: "daily-2", gender: "female", path: "audio/daily_2_female.mp3", label: "Daily 2 — Indian Female (daily_2_female.mp3)" },
+      "mp3:job-1:male":     { clipId: "job-1",   gender: "male",   path: "audio/job_1_male.mp3",     label: "Job Interview 1 — Indian Male (job_1_male.mp3)" },
+      "mp3:job-1:female":   { clipId: "job-1",   gender: "female", path: "audio/job_1_female.mp3",   label: "Job Interview 1 — Indian Female (job_1_female.mp3)" },
+      "mp3:narr-1:male":    { clipId: "narr-1",  gender: "male",   path: "audio/narr_1_male.mp3",    label: "Narrator 1 — Indian Male (narr_1_male.mp3)" },
+      "mp3:narr-1:female":  { clipId: "narr-1",  gender: "female", path: "audio/narr_1_female.mp3",  label: "Narrator 1 — Indian Female (narr_1_female.mp3)" },
+      "mp3:narr-2:male":    { clipId: "narr-2",  gender: "male",   path: "audio/narr_2_male.mp3",    label: "Narrator 2 — Indian Male (narr_2_male.mp3)" },
+      "mp3:narr-2:female":  { clipId: "narr-2",  gender: "female", path: "audio/narr_2_female.mp3",  label: "Narrator 2 — Indian Female (narr_2_female.mp3)" }
     };
 
     function populateVoiceDropdown() {
@@ -1375,7 +1388,7 @@
       sel.innerHTML = "";
 
       const grpIndian = document.createElement("optgroup");
-      grpIndian.label = "Indian English Accent Profiles";
+      grpIndian.label = "Indian English Studio Profiles";
       ["indian:male", "indian:female"].forEach((key) => {
         const opt = document.createElement("option");
         opt.value = key;
@@ -1383,6 +1396,16 @@
         grpIndian.appendChild(opt);
       });
       sel.appendChild(grpIndian);
+
+      const grpStudioMp3 = document.createElement("optgroup");
+      grpStudioMp3.label = "All 10 Studio Indian MP3 Tracks";
+      Object.entries(STUDIO_MP3_TRACKS).forEach(([key, track]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = track.label;
+        grpStudioMp3.appendChild(opt);
+      });
+      sel.appendChild(grpStudioMp3);
 
       const grpStyle = document.createElement("optgroup");
       grpStyle.label = "Speaking Pace Styles";
@@ -1440,10 +1463,11 @@
       const sel = $("libVoiceSelect");
       const chosen = sel ? sel.value : "";
       const styleCfg = VOICE_STYLE_PRESETS[chosen] || null;
-      const effectiveGender = (styleCfg && styleCfg.gender) ? styleCfg.gender : gender;
+      const mp3Cfg = STUDIO_MP3_TRACKS[chosen] || null;
+      const effectiveGender = (mp3Cfg && mp3Cfg.gender) ? mp3Cfg.gender : ((styleCfg && styleCfg.gender) ? styleCfg.gender : gender);
       const voices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
 
-      const v = (chosen && !styleCfg)
+      const v = (chosen && !styleCfg && !mp3Cfg)
         ? voices.find((x) => x.name === chosen) || pickIndianVoice(effectiveGender)
         : pickIndianVoice(effectiveGender);
 
@@ -1743,9 +1767,16 @@
         badge.textContent = "Custom MP3 Loaded";
         return;
       }
-      const studioPath = getStudioAudioPath();
-      if (studioPath && studioAudioAvailabilityCache[studioPath] === true) {
-        badge.textContent = "Studio Indian MP3 Ready";
+      const chosenVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
+      const mp3Cfg = STUDIO_MP3_TRACKS[chosenVal] || null;
+      const studioPath = mp3Cfg ? mp3Cfg.path : getStudioAudioPath();
+      if (mp3Cfg) {
+        badge.textContent = `Studio MP3 · ${mp3Cfg.path.replace("audio/", "")}`;
+        return;
+      }
+      if (studioPath && studioAudioAvailabilityCache[studioPath] !== false) {
+        const gText = state.demoGender === "female" ? "Indian Female" : "Indian Male";
+        badge.textContent = `Studio ${gText} MP3 Ready`;
         return;
       }
       const v = pickIndianVoice(state.demoGender);
@@ -1858,9 +1889,12 @@
 
       const chosenVoiceVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
       const presetCfg = VOICE_STYLE_PRESETS[chosenVoiceVal] || null;
-      const effectiveGender = (presetCfg && presetCfg.gender) ? presetCfg.gender : state.demoGender;
+      const mp3Cfg = STUDIO_MP3_TRACKS[chosenVoiceVal] || null;
+      const effectiveGender = (mp3Cfg && mp3Cfg.gender) ? mp3Cfg.gender : ((presetCfg && presetCfg.gender) ? presetCfg.gender : state.demoGender);
 
-      const candidateStudioSrc = (!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null;
+      const candidateStudioSrc = mp3Cfg
+        ? mp3Cfg.path
+        : ((!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null);
       const hasStudioAudio = candidateStudioSrc ? await checkStudioAudioExists(candidateStudioSrc) : false;
       if (runId !== state.libPlaybackRunId) return;
       updateStudioBadge();
@@ -2146,6 +2180,24 @@
       stopLibDemo(false);
       const val = $("libVoiceSelect").value;
       const cfg = VOICE_STYLE_PRESETS[val];
+      const mp3Cfg = STUDIO_MP3_TRACKS[val];
+      if (mp3Cfg) {
+        // Switch demo session & avatar to match the selected Studio Indian MP3 track
+        for (const [cat, list] of Object.entries(DEMO_LIBRARY)) {
+          if (list.some((c) => c.id === mp3Cfg.clipId)) {
+            state.demoCategory = cat;
+            state.activeDemoId = mp3Cfg.clipId;
+            break;
+          }
+        }
+        state.demoGender = mp3Cfg.gender;
+        if (state.customAudioUrl) { URL.revokeObjectURL(state.customAudioUrl); state.customAudioUrl = null; }
+        renderDemoLibrary();
+        $("libVoiceSelect").value = val;
+        updateStudioBadge();
+        showToast(`Studio MP3 selected: ${mp3Cfg.label}`);
+        return;
+      }
       if (cfg && cfg.gender) {
         state.demoGender = cfg.gender;
         updateAvatarGenderAppearance();
