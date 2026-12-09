@@ -544,7 +544,7 @@
           </p>
         </div>
         <div class="flex items-center gap-3">
-          <a href="https://github.com/kuldeepcyber/SpeakCoach" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <a href="https://github.com/aispeakcoach/aispeakcoach.github.io" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             <i data-lucide="github" class="h-4 w-4"></i>
             <span>GitHub</span>
           </a>
@@ -648,10 +648,10 @@
                   <span>Stop Session</span>
                 </button>
                 <select id="libRateSelect" aria-label="Demo speed" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
-                  <option value="0.78" selected>Slow Clear Narrator (0.78x)</option>
-                  <option value="0.65">Ultra Slow Word Study (0.65x)</option>
-                  <option value="0.92">Indian Natural (0.92x)</option>
-                  <option value="1.08">Fluent Fast (1.08x)</option>
+                  <option value="1.0" selected>Original Studio Voice (1.0x)</option>
+                  <option value="0.85">Slow Clear Study (0.85x)</option>
+                  <option value="0.72">Ultra Slow Word Study (0.72x)</option>
+                  <option value="1.12">Fluent Fast (1.12x)</option>
                 </select>
                 <button id="btnPracticeThisDemo" type="button" class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-blue-800 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100">
                   <i data-lucide="video" class="h-4 w-4"></i>
@@ -1368,16 +1368,26 @@
     };
 
     const STUDIO_MP3_TRACKS = {
-      "mp3:daily-1:male":   { clipId: "daily-1", gender: "male",   path: "audio/daily_1_male.mp3",   label: "Daily 1 — Indian Male (daily_1_male.mp3)" },
-      "mp3:daily-1:female": { clipId: "daily-1", gender: "female", path: "audio/daily_1_female.mp3", label: "Daily 1 — Indian Female (daily_1_female.mp3)" },
-      "mp3:daily-2:male":   { clipId: "daily-2", gender: "male",   path: "audio/daily_2_male.mp3",   label: "Daily 2 — Indian Male (daily_2_male.mp3)" },
-      "mp3:daily-2:female": { clipId: "daily-2", gender: "female", path: "audio/daily_2_female.mp3", label: "Daily 2 — Indian Female (daily_2_female.mp3)" },
-      "mp3:job-1:male":     { clipId: "job-1",   gender: "male",   path: "audio/job_1_male.mp3",     label: "Job Interview 1 — Indian Male (job_1_male.mp3)" },
-      "mp3:job-1:female":   { clipId: "job-1",   gender: "female", path: "audio/job_1_female.mp3",   label: "Job Interview 1 — Indian Female (job_1_female.mp3)" },
-      "mp3:narr-1:male":    { clipId: "narr-1",  gender: "male",   path: "audio/narr_1_male.mp3",    label: "Narrator 1 — Indian Male (narr_1_male.mp3)" },
-      "mp3:narr-1:female":  { clipId: "narr-1",  gender: "female", path: "audio/narr_1_female.mp3",  label: "Narrator 1 — Indian Female (narr_1_female.mp3)" },
-      "mp3:narr-2:male":    { clipId: "narr-2",  gender: "male",   path: "audio/narr_2_male.mp3",    label: "Narrator 2 — Indian Male (narr_2_male.mp3)" },
-      "mp3:narr-2:female":  { clipId: "narr-2",  gender: "female", path: "audio/narr_2_female.mp3",  label: "Narrator 2 — Indian Female (narr_2_female.mp3)" }
+      "mp3:daily-1:male":   { clipId: "daily-1", gender: "male",   path: "./daily_1_male.mp3",   label: "Daily 1 — Indian Male (daily_1_male.mp3)" },
+      "mp3:daily-1:female": { clipId: "daily-1", gender: "female", path: "./daily_1_female.mp3", label: "Daily 1 — Indian Female (daily_1_female.mp3)" },
+      "mp3:daily-2:male":   { clipId: "daily-2", gender: "male",   path: "./daily_2_male.mp3",   label: "Daily 2 — Indian Male (daily_2_male.mp3)" },
+      "mp3:daily-2:female": { clipId: "daily-2", gender: "female", path: "./daily_2_female.mp3", label: "Daily 2 — Indian Female (daily_2_female.mp3)" },
+      "mp3:job-1:male":     { clipId: "job-1",   gender: "male",   path: "./job_1_male.mp3",     label: "Job Interview 1 — Indian Male (job_1_male.mp3)" },
+      "mp3:job-1:female":   { clipId: "job-1",   gender: "female", path: "./job_1_female.mp3",   label: "Job Interview 1 — Indian Female (job_1_female.mp3)" },
+      "mp3:job-2:male":     { clipId: "job-2",   gender: "male",   path: "./job_2_male.mp3",     label: "Job Interview 2 — Indian Male (job_2_male.mp3)" },
+      "mp3:job-2:female":   { clipId: "job-2",   gender: "female", path: "./job_2_female.mp3",   label: "Job Interview 2 — Indian Female (job_2_female.mp3)" },
+      "mp3:ielts-1:male":   { clipId: "ielts-1", gender: "male",   path: "./ielts_1_male.mp3",   label: "IELTS Part 2 — Indian Male (ielts_1_male.mp3)" },
+      "mp3:ielts-1:female": { clipId: "ielts-1", gender: "female", path: "./ielts_1_female.mp3", label: "IELTS Part 2 — Indian Female (ielts_1_female.mp3)" },
+      "mp3:ielts-2:male":   { clipId: "ielts-2", gender: "male",   path: "./ielts_2_male.mp3",   label: "IELTS Part 3 — Indian Male (ielts_2_male.mp3)" },
+      "mp3:ielts-2:female": { clipId: "ielts-2", gender: "female", path: "./ielts_2_female.mp3", label: "IELTS Part 3 — Indian Female (ielts_2_female.mp3)" },
+      "mp3:pres-1:male":    { clipId: "pres-1",  gender: "male",   path: "./pres_1_male.mp3",    label: "Presentation Open — Indian Male (pres_1_male.mp3)" },
+      "mp3:pres-1:female":  { clipId: "pres-1",  gender: "female", path: "./pres_1_female.mp3",  label: "Presentation Open — Indian Female (pres_1_female.mp3)" },
+      "mp3:pres-2:male":    { clipId: "pres-2",  gender: "male",   path: "./pres_2_male.mp3",    label: "Presentation Close — Indian Male (pres_2_male.mp3)" },
+      "mp3:pres-2:female":  { clipId: "pres-2",  gender: "female", path: "./pres_2_female.mp3",  label: "Presentation Close — Indian Female (pres_2_female.mp3)" },
+      "mp3:narr-1:male":    { clipId: "narr-1",  gender: "male",   path: "./narr_1_male.mp3",    label: "Narrator 1 — Indian Male (narr_1_male.mp3)" },
+      "mp3:narr-1:female":  { clipId: "narr-1",  gender: "female", path: "./narr_1_female.mp3",  label: "Narrator 1 — Indian Female (narr_1_female.mp3)" },
+      "mp3:narr-2:male":    { clipId: "narr-2",  gender: "male",   path: "./narr_2_male.mp3",    label: "Narrator 2 — Indian Male (narr_2_male.mp3)" },
+      "mp3:narr-2:female":  { clipId: "narr-2",  gender: "female", path: "./narr_2_female.mp3",  label: "Narrator 2 — Indian Female (narr_2_female.mp3)" }
     };
 
     function populateVoiceDropdown() {
@@ -1388,7 +1398,7 @@
       sel.innerHTML = "";
 
       const grpStudioMp3 = document.createElement("optgroup");
-      grpStudioMp3.label = "Studio Indian English Voices (10 MP3 Tracks)";
+      grpStudioMp3.label = "Studio Indian English Voices (20 MP3 Tracks)";
       Object.entries(STUDIO_MP3_TRACKS).forEach(([key, track]) => {
         const opt = document.createElement("option");
         opt.value = key;
@@ -1556,7 +1566,7 @@
 
       if (!fromPopState && prevView !== target) {
         try {
-          window.history.pushState({ view: target }, "", "#" + target);
+          window.history.pushState({ view: target }, "", window.location.pathname);
         } catch (e) {}
       }
 
@@ -1634,16 +1644,26 @@
     }
 
     const STUDIO_AUDIO_FILES = {
-      "daily-1:male":   "audio/" + "daily_1_male.mp3",
-      "daily-1:female": "audio/" + "daily_1_female.mp3",
-      "daily-2:male":   "audio/" + "daily_2_male.mp3",
-      "daily-2:female": "audio/" + "daily_2_female.mp3",
-      "job-1:male":     "audio/" + "job_1_male.mp3",
-      "job-1:female":   "audio/" + "job_1_female.mp3",
-      "narr-1:male":    "audio/" + "narr_1_male.mp3",
-      "narr-1:female":  "audio/" + "narr_1_female.mp3",
-      "narr-2:male":    "audio/" + "narr_2_male.mp3",
-      "narr-2:female":  "audio/" + "narr_2_female.mp3"
+      "daily-1:male":   "./daily_1_male.mp3",
+      "daily-1:female": "./daily_1_female.mp3",
+      "daily-2:male":   "./daily_2_male.mp3",
+      "daily-2:female": "./daily_2_female.mp3",
+      "job-1:male":     "./job_1_male.mp3",
+      "job-1:female":   "./job_1_female.mp3",
+      "job-2:male":     "./job_2_male.mp3",
+      "job-2:female":   "./job_2_female.mp3",
+      "ielts-1:male":   "./ielts_1_male.mp3",
+      "ielts-1:female": "./ielts_1_female.mp3",
+      "ielts-2:male":   "./ielts_2_male.mp3",
+      "ielts-2:female": "./ielts_2_female.mp3",
+      "pres-1:male":    "./pres_1_male.mp3",
+      "pres-1:female":  "./pres_1_female.mp3",
+      "pres-2:male":    "./pres_2_male.mp3",
+      "pres-2:female":  "./pres_2_female.mp3",
+      "narr-1:male":    "./narr_1_male.mp3",
+      "narr-1:female":  "./narr_1_female.mp3",
+      "narr-2:male":    "./narr_2_male.mp3",
+      "narr-2:female":  "./narr_2_female.mp3"
     };
 
     function getStudioAudioPath() {
@@ -1653,19 +1673,32 @@
     }
 
     const studioAudioAvailabilityCache = {};
+    const resolvedStudioAudioUrlCache = {};
+
+    async function resolveStudioAudioUrl(url) {
+      if (!url) return null;
+      if (url.startsWith("blob:")) return url;
+      if (url in resolvedStudioAudioUrlCache) return resolvedStudioAudioUrlCache[url];
+      const baseName = url.replace(/^audio\//, "");
+      const candidates = [baseName, `audio/${baseName}`];
+      for (const cand of candidates) {
+        try {
+          const res = await fetch(cand, { method: "HEAD" });
+          if (res.ok) {
+            resolvedStudioAudioUrlCache[url] = cand;
+            studioAudioAvailabilityCache[url] = true;
+            return cand;
+          }
+        } catch (e) {}
+      }
+      resolvedStudioAudioUrlCache[url] = null;
+      studioAudioAvailabilityCache[url] = false;
+      return null;
+    }
 
     async function checkStudioAudioExists(url) {
-      if (!url) return false;
-      if (url.startsWith("blob:")) return true;
-      if (url in studioAudioAvailabilityCache) return studioAudioAvailabilityCache[url];
-      try {
-        const res = await fetch(url, { method: "HEAD" });
-        studioAudioAvailabilityCache[url] = res.ok;
-        return res.ok;
-      } catch (e) {
-        studioAudioAvailabilityCache[url] = false;
-        return false;
-      }
+      const resolved = await resolveStudioAudioUrl(url);
+      return Boolean(resolved);
     }
 
     function formatDemoTime(sec) {
@@ -1719,7 +1752,7 @@
       const mp3Cfg = STUDIO_MP3_TRACKS[chosenVal] || null;
       const studioPath = mp3Cfg ? mp3Cfg.path : getStudioAudioPath();
       if (mp3Cfg) {
-        badge.textContent = `Studio MP3 · ${mp3Cfg.path.replace("audio/", "")}`;
+        badge.textContent = `Studio MP3 · ${mp3Cfg.path.replace(/^(\.\/|audio\/)/, "")}`;
         return;
       }
       if (studioPath && studioAudioAvailabilityCache[studioPath] !== false) {
@@ -1816,7 +1849,7 @@
       if ($("libTimeTotal")) $("libTimeTotal").textContent = formatDemoTime(totalSec);
     }
 
-    async function playLibDemoFromWord(startWordIdx = 0) {
+    function playLibDemoFromWord(startWordIdx = 0) {
       const clip = getActiveDemoSession();
       if (!clip) return;
       stopLibDemo(false);
@@ -1824,7 +1857,7 @@
 
       const words = clip.script.split(/\s+/).filter(Boolean);
       const safeStart = Math.max(0, Math.min(words.length - 1, startWordIdx));
-      const rate = Number($("libRateSelect").value) || 0.78;
+      const rate = Number($("libRateSelect").value) || 1.0;
       const timings = buildWordTimings(words, rate);
       state.libWordTimings = timings;
 
@@ -1838,185 +1871,102 @@
       highlightDemoWord(safeStart, words, timings, null);
 
       const chosenVoiceVal = $("libVoiceSelect") ? $("libVoiceSelect").value : "";
-      const presetCfg = VOICE_STYLE_PRESETS[chosenVoiceVal] || null;
       const mp3Cfg = STUDIO_MP3_TRACKS[chosenVoiceVal] || null;
-      const effectiveGender = (mp3Cfg && mp3Cfg.gender) ? mp3Cfg.gender : ((presetCfg && presetCfg.gender) ? presetCfg.gender : state.demoGender);
-
-      const candidateStudioSrc = mp3Cfg
-        ? mp3Cfg.path
-        : ((!chosenVoiceVal || presetCfg) ? getStudioAudioPath() : null);
-      const hasStudioAudio = candidateStudioSrc ? await checkStudioAudioExists(candidateStudioSrc) : false;
-      if (runId !== state.libPlaybackRunId) return;
-      updateStudioBadge();
-
+      const studioSrc = state.customAudioUrl || getStudioAudioPath() || (mp3Cfg ? mp3Cfg.path : null);
       const audioEl = $("studioAudioEl");
 
-      const runTtsFromWord = () => {
-        if (runId !== state.libPlaybackRunId) return;
-        const usePhrasePauses = $("togglePhrasePauses") && $("togglePhrasePauses").checked;
-
-        if (usePhrasePauses && "speechSynthesis" in window) {
-          // Build phrase chunks starting right from safeStart so word-tap jumps to the exact sequence!
-          const remainingWords = words.slice(safeStart);
-          const phrases = [];
-          let buf = [];
-          remainingWords.forEach((w, idx) => {
-            buf.push(w);
-            if (/[.,!?;]$/.test(w) || buf.length >= 12 || idx === remainingWords.length - 1) {
-              phrases.push(buf);
-              buf = [];
-            }
-          });
-
-          let wordOffset = safeStart;
-          let pIdx = 0;
-
-          const playNextPhrase = () => {
-            if (runId !== state.libPlaybackRunId) return;
-            if (pIdx >= phrases.length) {
-              stopLibDemo(true);
-              return;
-            }
-            const pWords = phrases[pIdx++];
-            const phraseText = pWords.join(" ");
-            const phraseStartIdx = wordOffset;
-            wordOffset += pWords.length;
-
-            let localWord = 0;
-            let boundaryHit = false;
-            const localCharStarts = [];
-            let cPos = 0;
-            pWords.forEach((pw) => { localCharStarts.push(cPos); cPos += pw.length + 1; });
-
-            highlightDemoWord(phraseStartIdx, words, timings, null);
-            clearInterval(state.libDemoTimer);
-            const effRate = presetCfg ? Math.max(0.55, Math.min(1.25, rate * presetCfg.rateMult)) : rate;
-            state.libDemoTimer = setInterval(() => {
-              if (runId !== state.libPlaybackRunId || boundaryHit) return;
-              localWord++;
-              if (localWord < pWords.length) {
-                highlightDemoWord(phraseStartIdx + localWord, words, timings, null);
-              }
-            }, Math.round(410 / effRate));
-
-            const u = createIndianUtterance(phraseText, effectiveGender, rate);
-            u.onboundary = (e) => {
-              if (runId !== state.libPlaybackRunId) return;
-              if (e.name && e.name !== "word") return;
-              boundaryHit = true;
-              clearInterval(state.libDemoTimer);
-              let li = 0;
-              for (let j = 0; j < localCharStarts.length; j++) {
-                if (localCharStarts[j] <= e.charIndex) li = j;
-              }
-              highlightDemoWord(phraseStartIdx + li, words, timings, null);
-            };
-            u.onend = () => {
-              clearInterval(state.libDemoTimer);
-              if (runId === state.libPlaybackRunId) {
-                const pauseDelay = pIdx < phrases.length ? (presetCfg ? presetCfg.pauseMs : 360) : 120;
-                state.libDemoTimer = setTimeout(playNextPhrase, pauseDelay);
-              }
-            };
-            u.onerror = () => {
-              clearInterval(state.libDemoTimer);
-              if (runId === state.libPlaybackRunId) stopLibDemo(false);
-            };
-            window.speechSynthesis.speak(u);
-          };
-
-          playNextPhrase();
-        } else if ("speechSynthesis" in window) {
-          const remainingWords = words.slice(safeStart);
-          const remainingText = remainingWords.join(" ");
-          const charStarts = [];
-          let pos = 0;
-          remainingWords.forEach((w) => { charStarts.push(pos); pos += w.length + 1; });
-
-          let boundaryFired = false;
-          const utter = createIndianUtterance(remainingText, effectiveGender, rate);
-          utter.onboundary = (e) => {
-            if (runId !== state.libPlaybackRunId) return;
-            if (e.name && e.name !== "word") return;
-            boundaryFired = true;
-            clearInterval(state.libDemoTimer);
-            let li = 0;
-            for (let i = 0; i < charStarts.length; i++) {
-              if (charStarts[i] <= e.charIndex) li = i;
-            }
-            highlightDemoWord(safeStart + li, words, timings, null);
-          };
-          utter.onend = () => {
-            if (runId === state.libPlaybackRunId) stopLibDemo(true);
-          };
-          utter.onerror = () => {
-            if (runId === state.libPlaybackRunId) stopLibDemo(false);
-          };
-          window.speechSynthesis.speak(utter);
-
-          const effRate = presetCfg ? Math.max(0.55, Math.min(1.25, rate * presetCfg.rateMult)) : rate;
-          setTimeout(() => {
-            if (runId !== state.libPlaybackRunId || boundaryFired) return;
-            let i = safeStart + 1;
-            state.libDemoTimer = setInterval(() => {
-              if (runId !== state.libPlaybackRunId) return;
-              if (i >= words.length) { stopLibDemo(true); return; }
-              highlightDemoWord(i++, words, timings, null);
-            }, Math.round(400 / effRate));
-          }, 420);
-        }
-      };
-
-      if (hasStudioAudio && audioEl) {
-        const targetPct = timings[safeStart] ? timings[safeStart].pct : 0;
-        if (audioEl.getAttribute("src") !== candidateStudioSrc) {
-          audioEl.src = candidateStudioSrc;
-        }
-        audioEl.playbackRate = Math.min(1.25, Math.max(0.65, presetCfg ? presetCfg.studioRate : (rate <= 0.8 ? 0.92 : rate)));
-
-        const seekAndPlayAudio = () => {
-          if (runId !== state.libPlaybackRunId) return;
-          if (audioEl.duration && isFinite(audioEl.duration)) {
-            audioEl.currentTime = Math.min(audioEl.duration - 0.05, Math.max(0, targetPct * audioEl.duration));
-          }
-          audioEl.ontimeupdate = () => {
-            if (runId !== state.libPlaybackRunId) return;
-            if (audioEl.duration && isFinite(audioEl.duration)) {
-              const pct = audioEl.currentTime / audioEl.duration;
-              let idx = 0;
-              for (let i = 0; i < timings.length; i++) {
-                if (timings[i].pct <= pct) idx = i;
-              }
-              highlightDemoWord(idx, words, timings, audioEl.duration);
-            }
-          };
-          audioEl.onended = () => {
-            if (runId === state.libPlaybackRunId) stopLibDemo(true);
-          };
-          audioEl.play().catch(() => {
-            if (runId === state.libPlaybackRunId) runTtsFromWord();
-          });
-        };
-
-        if (audioEl.readyState >= 1 && isFinite(audioEl.duration)) {
-          seekAndPlayAudio();
-        } else {
-          audioEl.onloadedmetadata = () => {
-            audioEl.onloadedmetadata = null;
-            seekAndPlayAudio();
-          };
-          audioEl.onerror = () => {
-            audioEl.onerror = null;
-            studioAudioAvailabilityCache[candidateStudioSrc] = false;
-            updateStudioBadge();
-            runTtsFromWord();
-          };
-          audioEl.load();
-        }
+      if (!studioSrc || !audioEl) {
+        stopLibDemo(false);
+        showToast("Please select one of the 10 studio MP3 voices.");
         return;
       }
 
-      runTtsFromWord();
+      const targetPct = timings[safeStart] ? timings[safeStart].pct : 0;
+      const fileName = studioSrc.replace(/^(\.\/|audio\/)/, "");
+      const isLiveHosted = window.location.hostname === "aispeakcoach.github.io";
+      const cleanSrc = studioSrc.startsWith("blob:")
+        ? studioSrc
+        : (isLiveHosted ? `./${fileName}` : `https://aispeakcoach.github.io/${fileName}`);
+      const altSrc = studioSrc.startsWith("blob:")
+        ? null
+        : (isLiveHosted ? `https://aispeakcoach.github.io/${fileName}` : `./${fileName}`);
+      let triedAlt = false;
+
+      const attachAudioListeners = () => {
+        audioEl.ontimeupdate = () => {
+          if (runId !== state.libPlaybackRunId) return;
+          if (audioEl.duration && isFinite(audioEl.duration)) {
+            const pct = audioEl.currentTime / audioEl.duration;
+            let idx = 0;
+            for (let i = 0; i < timings.length; i++) {
+              if (timings[i].pct <= pct) idx = i;
+            }
+            highlightDemoWord(idx, words, timings, audioEl.duration);
+          }
+        };
+        audioEl.onended = () => {
+          if (runId === state.libPlaybackRunId) stopLibDemo(true);
+        };
+        audioEl.onerror = () => {
+          if (runId !== state.libPlaybackRunId) return;
+          if (!triedAlt && altSrc) {
+            triedAlt = true;
+            audioEl.src = altSrc;
+            audioEl.playbackRate = Math.min(1.25, Math.max(0.65, rate));
+            audioEl.play().catch(() => {
+              if (runId === state.libPlaybackRunId) {
+                stopLibDemo(false);
+                showToast(`Could not load MP3: ${cleanSrc.replace("./", "")}`);
+              }
+            });
+            return;
+          }
+          stopLibDemo(false);
+          showToast(`Could not load MP3: ${cleanSrc.replace("./", "")}`);
+        };
+      };
+
+      const seekTargetTime = () => {
+        if (runId !== state.libPlaybackRunId) return;
+        if (audioEl.duration && isFinite(audioEl.duration)) {
+          audioEl.currentTime = Math.min(Math.max(0, audioEl.duration - 0.05), Math.max(0, targetPct * audioEl.duration));
+        }
+      };
+
+      attachAudioListeners();
+
+      const sameTrack = audioEl.dataset.activeSrc === cleanSrc && audioEl.readyState >= 1;
+      if (!sameTrack) {
+        audioEl.dataset.activeSrc = cleanSrc;
+        audioEl.src = cleanSrc;
+        audioEl.onloadedmetadata = () => {
+          audioEl.onloadedmetadata = null;
+          seekTargetTime();
+        };
+      } else {
+        seekTargetTime();
+      }
+
+      // Play SYNCHRONOUSLY inside the user click gesture so Chrome/Android/Safari NEVER block the studio MP3!
+      audioEl.playbackRate = Math.min(1.25, Math.max(0.65, rate));
+      audioEl.play().catch(() => {
+        if (runId !== state.libPlaybackRunId) return;
+        if (!triedAlt && altSrc) {
+          triedAlt = true;
+          audioEl.dataset.activeSrc = altSrc;
+          audioEl.src = altSrc;
+          audioEl.playbackRate = Math.min(1.25, Math.max(0.65, rate));
+          audioEl.play().catch(() => {
+            if (runId === state.libPlaybackRunId) {
+              stopLibDemo(false);
+              showToast(`Tap Play again to start studio audio (${cleanSrc.replace("./", "")}).`);
+            }
+          });
+        } else {
+          stopLibDemo(false);
+          showToast(`Tap Play again to start studio audio (${cleanSrc.replace("./", "")}).`);
+        }
+      });
     }
 
     function renderDemoLibrary() {
@@ -3111,7 +3061,7 @@
     try {
       const startHash = (window.location.hash || "").replace("#", "");
       const initialView = ["landing", "demos", "practice", "progress"].includes(startHash) ? startHash : "landing";
-      window.history.replaceState({ view: initialView }, "", "#" + initialView);
+      window.history.replaceState({ view: initialView }, "", window.location.pathname);
       if (initialView !== "landing") switchView(initialView, true);
     } catch (e) {}
     if (window.lucide) window.lucide.createIcons();
